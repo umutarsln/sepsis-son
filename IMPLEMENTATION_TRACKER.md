@@ -36,6 +36,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 2 | EDA | DONE | `adim_2_2026-05-07` | [faz_02](phases/faz_02_detay.md) | yok | 2026-05-07 | 40336 hasta (A:20336 B:20000); sepsis=%7.27; TS medyan=38h; 27 feature>%80 missing; 6 PNG + eda_summary.json |
 | 3 | Preprocessing | DONE | `adim_3_2026-05-07` | [faz_03](phases/faz_03_detay.md) | yok | 2026-05-07 | train=28234 val=6051 test=6051; 18 feature; HorizonPos=%2.71; 94535 window (W=24,s=6); splits.json frozen |
 | 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | DONE | `adim_4_2026-05-07` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | 2026-05-07 | XGB best AUROC=0.822; GB AUROC=0.822; RF Brier=0.024 (iyi kal.); medyan lead=29-34h; 8 PNG; 5 pkl backend'e baglandi |
+| 4.5 | Mevcut Tespit (h=0) + Horizon Karsilastirmasi | DONE | `adim_4_5_2026-05-07` | [faz_04_5](phases/faz_04_5_detay.md) | yok | 2026-05-08 | XGB h=0 AUROC=0.828 vs h=6=0.822; SMOTE+Optuna etki sinirli (hasta split); 6 PNG + enhanced JSON |
 | 5 | DL (LSTM/GRU/BiGRU) + Window Inference | TODO | `adim_5_YYYY-MM-DD` | [faz_05](phases/faz_05_detay.md) | /predict/window (yeni) | - | - |
 | 6 | Transformer + Karsilastirma + Lead-time | TODO | `adim_6_YYYY-MM-DD` | [faz_06](phases/faz_06_detay.md) | /models/descriptors | - | - |
 | 7 | Explainability + Canli SHAP Top-5 | TODO | `adim_7_YYYY-MM-DD` | [faz_07](phases/faz_07_detay.md) | shap_top5 + 2 yeni endpoint | - | - |
@@ -102,6 +103,19 @@ Proje aim'i (5 madde) baz alinarak su bilesenler kapsam disinda tutuldu:
 | 4.3 Grafik/diagram | DONE | 8 PNG: roc, pr, metric_bar, lead_time, xgb_grid, calibration, feature_importance, confusion_matrix |
 | 4.4 Backend entegrasyon | DONE | 5 pkl + snapshot_thresholds.json; inference_registry gercek modele yukseltildi |
 | 4.5 Faz ciktilari dogrulama | DONE | metrics_5_models.json + xgb_best_params.json + lead_time_summary.csv mevcut |
+
+### Faz 4.5 — Mevcut Tespit (h=0) + Horizon Karsilastirmasi
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 4.5.1 Implementasyon | DONE | SepsisLabel hedefli 5 model; XGB Faz 4 best params; backend pkl yok |
+| 4.5.2 Tez dokumantasyonu | DONE | rapor.md dolu; h=0 vs h=6 karsilastirma tablosu + metodoloji analizi |
+| 4.5.3 Grafik/diagram | DONE | 6 PNG + SMOTE+Optuna (technique_impact); horizon_comparison 3-yonlu |
+| 4.5.4 Backend entegrasyon | DONE | Yok (sadece akademik karsilastirma) |
+| 4.5.5 Faz ciktilari dogrulama | DONE | metrics_5_models_h0.json mevcut; XGB AUROC=0.828 |
+
+**Ana bulgu**: h=0 vs h=6 AUROC farki ±0.006 — minimal. Asil fark metodoloji:
+SMOTEENN + MICE imputation + Optuna arama sepsis-early-detection'i ~0.16 AUROC avantajli yapar.
 
 ### Faz 5 — DL (LSTM/GRU/BiGRU) + Window Inference
 
