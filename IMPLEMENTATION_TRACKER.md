@@ -1,0 +1,162 @@
+# Sepsis-Son Implementation Tracker
+
+Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon adimlarini takip etmek icin olusturulmustur. Faz bazli teknik detaylar [`phases/`](phases/) klasorunde tutulur.
+
+## Kullanim Kurali
+
+- Her faz icin sira zorunlu:
+  1. Implementasyon
+  2. Tez/rapor dokumantasyonu
+  3. Grafik/diagram uretimi
+- Her faz sonunda su cikti zorunludur:
+  - `adim_X_YYYY-MM-DD/kod/`
+  - `adim_X_YYYY-MM-DD/rapor.md`
+  - `adim_X_YYYY-MM-DD/grafik_diagramlar/`
+  - `adim_X_YYYY-MM-DD/ciktilar/` (varsa: JSON/CSV ham sonuclar)
+- Backend entegrasyon adimlari Faz 4, 5, 6, 7, 8'de mevcut; Faz 1, 2, 3, 9'da yok.
+- Her fazin **detay dokumani** (`phases/faz_XX_detay.md`) calismadan **once** okunmalidir.
+
+## Durum Anahtari
+
+- `TODO`: Baslanmadi
+- `IN_PROGRESS`: Devam ediyor
+- `DONE`: Tamamlandi
+- `BLOCKED`: Dis bagimlilik / karar bekliyor
+
+---
+
+## Global Takip Tablosu
+
+| Faz | Baslik | Durum | Cikti Klasoru | Detay | Backend | Son Guncelleme | Not |
+|---|---|---|---|---|---|---|---|
+| 1 | Kapsam + altyapi + literatur ozeti | TODO | `adim_1_YYYY-MM-DD` | [faz_01](phases/faz_01_detay.md) | yok | - | - |
+| 2 | EDA | TODO | `adim_2_YYYY-MM-DD` | [faz_02](phases/faz_02_detay.md) | yok | - | - |
+| 3 | Preprocessing | TODO | `adim_3_YYYY-MM-DD` | [faz_03](phases/faz_03_detay.md) | yok | - | - |
+| 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | TODO | `adim_4_YYYY-MM-DD` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | - | - |
+| 5 | DL (LSTM/GRU/BiGRU) + Window Inference | TODO | `adim_5_YYYY-MM-DD` | [faz_05](phases/faz_05_detay.md) | /predict/window (yeni) | - | - |
+| 6 | Transformer + Karsilastirma + Lead-time | TODO | `adim_6_YYYY-MM-DD` | [faz_06](phases/faz_06_detay.md) | /models/descriptors | - | - |
+| 7 | Explainability + Canli SHAP Top-5 | TODO | `adim_7_YYYY-MM-DD` | [faz_07](phases/faz_07_detay.md) | shap_top5 + 2 yeni endpoint | - | - |
+| 8 | Kod Finalizasyonu + Tez Derleme | TODO | `adim_8_YYYY-MM-DD` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | - | - |
+| 9 | Teslim + Sunum | TODO | `adim_9_YYYY-MM-DD` | [faz_09](phases/faz_09_detay.md) | smoke checklist | - | - |
+
+---
+
+## Sadelestirme Karari (PLAN_Genel.md ile uyumlu)
+
+Proje aim'i (5 madde) baz alinarak su bilesenler kapsam disinda tutuldu:
+
+- **Cikarilan fazlar**:
+  - GA/PSO optimizasyon (eski Faz 9)
+  - Kalibrasyon + DCA + PR-CI + stabilite (eski Faz 10)
+- **Cikarilan deneyler**: LightGBM, CatBoost, Stacking, SMOTE
+- **Cikarilan**: GridSearchCV genel kullanimi (sadece XGBoost icin minimal grid kalir)
+- **Birlestirilen**: Eski Faz 1 + Faz 2 → yeni Faz 1
+- **Veri seti**: PhysioNet 2019 (sadece)
+- **Model seti**: 5 ML + 3 DL + 1 Transformer = **9 model**
+
+---
+
+## Faz Bazli Ayrintili Checklist
+
+> Not: Her maddede "Durum" alanini elle guncelleyin. Teknik detaylar icin ilgili `phases/faz_XX_detay.md` dosyasina basvurun.
+
+### Faz 1 — Kapsam + Altyapi + Literatur Ozeti
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 1.1 Implementasyon | TODO | Ortam, repo, paketler, PSV varlik kontrolu |
+| 1.2 Tez dokumantasyonu | TODO | Problem tanimi, motivasyon, hedefler + 5-makale ozeti |
+| 1.3 Grafik/diagram | TODO | Mimari semasi, Gantt, tez akis semasi |
+| 1.4 Backend entegrasyon | TODO | (Bu fazda backend degisikligi yok) |
+| 1.5 Faz ciktilari dogrulama | TODO | `kod/`, `rapor.md`, `grafik_diagramlar/` |
+
+### Faz 2 — EDA
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 2.1 Implementasyon | TODO | `src.data.eda.run_eda` ile eksik veri / ts uzunluk / label dengesi |
+| 2.2 Tez dokumantasyonu | TODO | Dataset Description + kisitlar |
+| 2.3 Grafik/diagram | TODO | 6 grafik: missing heatmap, missing bar, length dist, label balance, vital boxplot, lab boxplot |
+| 2.4 Backend entegrasyon | TODO | (Bu fazda backend degisikligi yok) |
+| 2.5 Faz ciktilari dogrulama | TODO | + `ciktilar/eda_summary.json` |
+
+### Faz 3 — Preprocessing
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 3.1 Implementasyon | TODO | 8-adimli pipeline (ffill + log1p + scaler + horizon=6 + split + windowing) |
+| 3.2 Tez dokumantasyonu | TODO | Methodology — Data Preprocessing + leakage onleme |
+| 3.3 Grafik/diagram | TODO | Pipeline akis (mermaid), before/after dist x3, train/val/test split bar |
+| 3.4 Backend entegrasyon | TODO | (Bu fazda backend degisikligi yok; `feature_stats.json` Faz 4'te baglanir) |
+| 3.5 Faz ciktilari dogrulama | TODO | + `ciktilar/processed_training_A.csv`, `splits.json`, `feature_stats.json` |
+
+### Faz 4 — Baseline ML (5 model)
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 4.1 Implementasyon | TODO | LR, RF, XGB, GB, NB; XGB icin 3×2=6 minimal grid |
+| 4.2 Tez dokumantasyonu | TODO | Machine Learning Models + karsilastirma |
+| 4.3 Grafik/diagram | TODO | ROC, PR, metrik bar, lead-time bar, XGB grid heatmap |
+| 4.4 Backend entegrasyon | TODO | `/predict/snapshot` mevcut; 5 yeni `.pkl` + `snapshot_thresholds.json` |
+| 4.5 Faz ciktilari dogrulama | TODO | + `metrics_5_models.json`, `xgb_best_params.json`, `lead_time_summary.csv` |
+
+### Faz 5 — DL (LSTM/GRU/BiGRU) + Window Inference
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 5.1 Implementasyon | TODO | LSTM, GRU, BiGRU+Attention egitimi (W=24, hidden=64, dropout=0.3) |
+| 5.2 Tez dokumantasyonu | TODO | Deep Learning Models + mimari secim |
+| 5.3 Grafik/diagram | TODO | 3 train curve, 3 confusion matrix, attention heatmap, DL metric bar |
+| 5.4 Backend entegrasyon | TODO | **Yeni**: `POST /predict/window`, `_WINDOW_MODELS` registry, `WindowPrediction*` schema |
+| 5.5 Faz ciktilari dogrulama | TODO | + 3 `.pt`, `metrics_dl.json`, `attention_weights_bigru.npz` |
+
+### Faz 6 — Transformer + Karsilastirma + Lead-time
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 6.1 Implementasyon | TODO | TemporalTransformer (d_model=128, nhead=4, num_layers=2) |
+| 6.2 Tez dokumantasyonu | TODO | Model Comparison + Transformer mimari |
+| 6.3 Grafik/diagram | TODO | 9-modelli ROC overlay, PR overlay, lead-time bar, Transformer attention |
+| 6.4 Backend entegrasyon | TODO | `_WINDOW_MODELS["transformer"]` aktive (Faz 5'te slot ayarlandi) |
+| 6.5 Faz ciktilari dogrulama | TODO | + `transformer.pt`, `version_comparison_summary.csv`, `transformer_metrics.json` |
+
+### Faz 7 — Explainability + Canli SHAP Top-5
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 7.1 Implementasyon | TODO | SHAP (XGB/RF/LR), attention (BiGRU/Transformer), LIME (3 hasta) |
+| 7.2 Tez dokumantasyonu | TODO | Results — Explainability + klinik yorumlanabilirlik |
+| 7.3 Grafik/diagram | TODO | 3 SHAP summary, 2 attention heatmap, global ranking, 3 LIME HTML |
+| 7.4 Backend entegrasyon | TODO | **Yeni**: `shap_top5` alani + `/artifacts/shap-summary/{id}` + `/artifacts/attention/{id}` |
+| 7.5 Faz ciktilari dogrulama | TODO | + 3 SHAP JSON, `attention_summary.json`, `lime_explanations.json` |
+
+### Faz 8 — Kod Finalizasyonu + Tez Derleme
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 8.1 Implementasyon | TODO | ruff/black, requirements_locked.txt, e2e smoke test (12 endpoint) |
+| 8.2 Tez dokumantasyonu | TODO | THESIS_DOCUMENT.md tum bolumler entegrasyon |
+| 8.3 Grafik/diagram | TODO | Tum PNG'ler 300dpi standart, `docs/thesis/figures/` altina kopyala |
+| 8.4 Backend entegrasyon | TODO | `api/main.py` Swagger ornekleri + `inference_registry.load_all` smoke |
+| 8.5 Faz ciktilari dogrulama | TODO | + `e2e_test_report.json`, `requirements_locked.txt` |
+
+### Faz 9 — Teslim + Sunum
+
+| Madde | Durum | Aciklama |
+|---|---|---|
+| 9.1 Implementasyon | TODO | Sunum (15-20 slayt), executive summary, demo senaryosu |
+| 9.2 Tez dokumantasyonu | TODO | Bolum 9 (Sonuc) finalize |
+| 9.3 Grafik/diagram | TODO | Sunum icin 8 sade grafik + demo akis diagrami |
+| 9.4 Backend entegrasyon | TODO | `backend_smoke_checklist.md` (env + uvicorn + frontend) |
+| 9.5 Faz ciktilari dogrulama | TODO | + `sunum.pptx`/`.html`, `executive_summary.md` |
+
+---
+
+## Degisiklik Gunlugu
+
+| Tarih | Guncelleyen | Degisiklik | Not |
+|---|---|---|---|
+| 2026-05-07 | - | Tracker olusturuldu | `PLAN_Genel.md` ile hizalandi |
+| 2026-05-07 | - | Plan sadelestirildi (12 → 9 faz) | GA/PSO ve Kalibrasyon kaldirildi; ML model seti netlestirildi (5 model) |
+| 2026-05-07 | - | Faz detay dosyalari eklendi | `phases/faz_01_detay.md` ... `faz_09_detay.md` |
+| 2026-05-07 | - | Backend kapsami genisletildi | Faz 5: `/predict/window`, Faz 7: `shap_top5` (frontend demo icin) |
