@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph veri [Veri Katmani]
+        psv["PhysioNet 2019 PSV (setA + setB)"]
+        sample["data/raw/sepsis_sample.csv"]
+    end
+
+    subgraph onisleme [On Isleme]
+        proc["processed_training_A.csv"]
+        scaler["StandardScaler (train fit)"]
+        windows["Windowing W=24, stride=6"]
+    end
+
+    subgraph modeller [Model Ailesi]
+        ml["ML (5): LR, RF, XGB, GB, NB"]
+        dl["DL (3): LSTM, GRU, BiGRU+Attn"]
+        tx["Transformer (1)"]
+    end
+
+    subgraph backend [Sepsis-Son Backend]
+        snapshot["POST /predict/snapshot"]
+        window["POST /predict/window"]
+        explain["GET /artifacts/shap-summary"]
+        health["GET /health"]
+    end
+
+    subgraph frontend [Frontend Demo]
+        sim["/simulator"]
+        acik["/aciklanabilirlik"]
+    end
+
+    psv --> proc
+    sample --> proc
+    proc --> scaler --> windows
+    windows --> ml
+    windows --> dl
+    windows --> tx
+    ml --> snapshot
+    dl --> window
+    tx --> window
+    ml --> explain
+    snapshot --> sim
+    window --> sim
+    explain --> acik
+    health --> sim
