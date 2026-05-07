@@ -44,7 +44,7 @@ sepsis-son/adim_X_YYYY-MM-DD/
   ciktilar/                 # opsiyonel: JSON/CSV ham sonuclar
 ```
 
-- `kod/`: ilgili fazin script/wrapper kodlari (mevcut `src/`, `experiments/`, `api/` modullerini cagirir)
+- `kod/`: ilgili fazin script/wrapper kodlari (sepsis-final kaynak kodlar referans alinir, kopya-uyarla politikasina gore sepsis-son icinde yeniden yazilir)
 - `rapor.md`: 6-bolumlu Turkce rapor (Amac / Yontem / Bulgular / Sorunlar / Kararlar / Tezde Karsiligi)
 - `grafik_diagramlar/`: tezde kullanilacak tum sekil ve tablolarin gorsel ciktisi (PNG 300dpi standart)
 - `ciktilar/`: ham sayisal sonuclar (metrics JSON, summary CSV, model dosyalari `artifacts/models/` altina)
@@ -149,7 +149,7 @@ adim_1_YYYY-MM-DD/
 - Faz 4'un kullanacagi sekilde `feature_stats.json` `artifacts/models/` altina kopyalanir
 
 ### 3.5 Faz Ciktisi
-- `adim_3_YYYY-MM-DD/` altinda `kod/`, `rapor.md`, `grafik_diagramlar/`, `ciktilar/{processed_training_A.csv, feature_stats.json, splits.json}`
+- `adim_3_YYYY-MM-DD/` altinda `kod/`, `rapor.md`, `grafik_diagramlar/`, `ciktilar/{processed_setAB.csv, feature_stats.json, splits.json}`
 
 ---
 

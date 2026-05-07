@@ -7,8 +7,8 @@
 ## 2. Girdi & Cikti
 
 **Girdi:**
-- Faz 3 ciktilari: `windows.npz` (X: `(N, 24, 18)`, y: `(N,)`)
-- Faz 4'tan veri standartlari (feature sirasi)
+- Faz 3 ciktilari: `windows_train.npz` (X: `(N, 24, 18)`, y: `(N,)`) + `windows_val.npz`, `windows_test.npz`
+- Faz 4'tan veri standartlari (feature sirasi — `feature_stats.json`)
 
 **Cikti** (`sepsis-son/adim_5_YYYY-MM-DD/`):
 - `kod/`:
@@ -109,14 +109,14 @@
 
 ## 4. Kullanilacak Mevcut Kod
 
-| Modul | Fonksiyon/Sinif | Bu fazdaki kullanim |
+| Modul (kaynak) | Karar | Bu fazdaki kullanim |
 |---|---|---|
-| [`src/models/rnn.py`](../../src/models/rnn.py) | `BiRNNAttention`, `AdditiveAttention`, `build_model` | DL mimari |
-| [`experiments/pytorch/train_rnn_v2.py`](../../experiments/pytorch/train_rnn_v2.py) | `prepare_tensors`, `_train_one`, `_predict_proba`, `_collect_attention` | egitim |
-| [`experiments/pytorch/train_dl_inclusive.py`](../../experiments/pytorch/train_dl_inclusive.py) | `_prepare`, `_train`, `_predict` | (referans) DL pipeline |
-| [`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py) | `InferenceRegistry` | mevcut registry — yeni `_WINDOW_MODELS` eklenecek |
-| [`backend/app/main.py`](../backend/app/main.py) | `app`, `/predict/snapshot` | yeni `/predict/window` benzeri yapida |
-| [`backend/app/schemas.py`](../backend/app/schemas.py) | `PatientSnapshot`, `SnapshotPredictionResponse` | mevcut schema → yeni window schema |
+| `sepsis-final/src/models/rnn.py` | **kopya-uyarla** | `BiRNNAttention`, `AdditiveAttention` mantigi `train_dl_models.py` icinde yeniden yazilir; wrapper sinif yerine sade nn.Module kullanilir |
+| `sepsis-final/experiments/pytorch/train_rnn_v2.py` | **kopya-uyarla** | `_train_one`, `_predict_proba`, `_collect_attention` fonksiyonlari adapt edilir |
+| `sepsis-final/experiments/pytorch/train_dl_inclusive.py` | **referans** | yapı anlamak icin incelenir, dogrudan import edilmez |
+| `sepsis-son/backend/app/services/inference_registry.py` | **dogrudan guncelle** | `_WINDOW_MODELS` lazy registry eklenir |
+| `sepsis-son/backend/app/main.py` | **dogrudan guncelle** | `POST /predict/window` eklenir |
+| `sepsis-son/backend/app/schemas.py` | **dogrudan guncelle** | `WindowPrediction*` schemalari eklenir |
 
 ## 5. Yeni Eklenecek Kod
 

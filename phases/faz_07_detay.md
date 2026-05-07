@@ -119,14 +119,14 @@ Modelleri klinik olarak yorumlanabilir hale getirmek: 3 ML model (XGB/RF/LR) ici
 
 ## 4. Kullanilacak Mevcut Kod
 
-| Modul | Fonksiyon/Sinif | Bu fazdaki kullanim |
+| Modul (kaynak) | Karar | Bu fazdaki kullanim |
 |---|---|---|
-| [`experiments/pytorch/explainability.py`](../../experiments/pytorch/explainability.py) | `shap_for_classical`, `lime_local_explanations`, `attention_heatmap`, `_write_report` | tum onceden-hesaplama |
-| [`experiments/interpretability_analysis.py`](../../experiments/interpretability_analysis.py) | `calculate_shap_values`, `calculate_integrated_gradients`, `extract_attention_weights`, `calculate_lime_explanations` | (yedek/referans) |
-| [`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py) | `InferenceRegistry.predict_snapshot`, `_lazy_load` | SHAP top-5 entegrasyonu |
-| [`backend/app/main.py`](../backend/app/main.py) | endpoint route'lari | mevcut endpoint'ler korunur |
-| [`backend/app/schemas.py`](../backend/app/schemas.py) | `SnapshotPredictionResponse` | `shap_top5` alani eklenir |
-| [`frontend/src/app/aciklanabilirlik/page.tsx`](../../frontend/src/app/aciklanabilirlik/page.tsx) | mevcut sayfa | yeni endpoint'lere otomatik baglanir |
+| `sepsis-final/experiments/pytorch/explainability.py` | **kopya-uyarla** | `shap_for_classical`, `lime_local_explanations`, `attention_heatmap` mantigi adapt edilir; `_write_report` yerine standart JSON/PNG ciktisi kullanilir |
+| `sepsis-final/experiments/interpretability_analysis.py` | **referans** | `calculate_shap_values` yapisi incelenir; dogrudan import edilmez |
+| `sepsis-son/backend/app/services/inference_registry.py` | **dogrudan guncelle** | `_get_shap_explainer` + `predict_snapshot` icine SHAP top-5 eklenir |
+| `sepsis-son/backend/app/main.py` | **dogrudan guncelle** | 2 yeni endpoint eklenir |
+| `sepsis-son/backend/app/schemas.py` | **dogrudan guncelle** | `ShapContribution`, `shap_top5` alani eklenir |
+| `frontend/src/app/aciklanabilirlik/page.tsx` | **degismez** | yeni endpoint'lere otomatik baglanir |
 
 ## 5. Yeni Eklenecek Kod
 
@@ -215,7 +215,7 @@ Klinik olarak yorumlanabilir tahmin: SHAP/Attention/LIME + frontend canli SHAP t
 - Backend live: TreeExplainer cache + 5-20 ms hesap
 
 ## Bulgular
-- SHAP top-5 (XGB): Lactate, HR, Temp, WBC, Creatinine
+- SHAP top-5 (XGB): BUN, HR, Creatinine, WBC, ICULOS (gercek degerler Faz 7 ciktisinda)
 - BiGRU attention: son 6-8 saate yogun
 - LIME yuksek-risk hasta: ... feature'lari pozitif katki
 - Transformer attention: orta saatlerde (saat 10-15) yogunlasma

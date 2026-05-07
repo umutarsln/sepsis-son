@@ -69,14 +69,14 @@ Temporal Transformer modelini PhysioNet 2019 windowed verisinde egitmek ve **5 M
 
 ## 4. Kullanilacak Mevcut Kod
 
-| Modul | Fonksiyon/Sinif | Bu fazdaki kullanim |
+| Modul (kaynak) | Karar | Bu fazdaki kullanim |
 |---|---|---|
-| [`src/models/transformer.py`](../../src/models/transformer.py) | `PositionalEncoding`, `TemporalTransformer`, `build_model`, `count_parameters` | Transformer mimari |
-| [`experiments/pytorch/train_transformer.py`](../../experiments/pytorch/train_transformer.py) | `sample_config`, `_train_one`, `_predict`, `_collect_attn` | Transformer egitimi |
-| [`experiments/pytorch/lead_time_analysis.py`](../../experiments/pytorch/lead_time_analysis.py) | `compute_lead_times`, `threshold_at_specificity` | lead-time |
-| [`experiments/pytorch/version_comparison.py`](../../experiments/pytorch/version_comparison.py) | `_read_version`, `main` | 9-modelli karsilastirma |
-| [`api/inference.py`](../../api/inference.py) | `_WINDOW_MODELS` (Faz 5'te eklendi) | Transformer slot kullanimi |
-| [`api/main.py`](../../api/main.py) | `/predict/window`, `/models/descriptors`, `/artifacts/version-comparison` | mevcut endpoint'ler |
+| `sepsis-final/src/models/transformer.py` | **kopya-uyarla** | `PositionalEncoding`, `TemporalTransformer` mantigi `train_transformer.py` icinde kompakt nn.Module olarak yeniden yazilir |
+| `sepsis-final/experiments/pytorch/train_transformer.py` | **kopya-uyarla** | `_train_one`, `_predict`, `_collect_attn` adapt edilir |
+| `sepsis-final/experiments/pytorch/lead_time_analysis.py` | **kopya-uyarla** | `compute_lead_times`, `threshold_at_specificity` mantigi adapt edilir |
+| `sepsis-final/experiments/pytorch/version_comparison.py` | **referans** | karsilastirma CSV format alinir; dogrudan import edilmez |
+| `sepsis-son/backend/app/services/inference_registry.py` | **dogrudan guncelle** | `_WINDOW_MODELS["transformer"]` slot aktive edilir |
+| `sepsis-son/backend/app/main.py` | **degismez** | `/predict/window`, `/models/descriptors` zaten mevcut |
 
 ## 5. Yeni Eklenecek Kod
 
@@ -96,7 +96,7 @@ def main(metrics_paths: dict[str, str], output_csv: str) -> None: ...
 
 ### Backend (kalici degisiklik — production code)
 
-[`api/inference.py`](../../api/inference.py) icinde Faz 5'teki `_WINDOW_MODELS["transformer"]` slot'una `.pt` yukleme aktive edilir (Faz 5'te slot tanimliydi, ama `.pt` dosyasi yoktu). Bu fazda dosya olusur.
+`backend/app/services/inference_registry.py` icinde Faz 5'teki `_WINDOW_MODELS["transformer"]` slot'una `.pt` yukleme aktive edilir (Faz 5'te slot tanimliydi, ama `.pt` dosyasi yoktu). Bu fazda dosya olusur.
 
 `/models/descriptors` ve `/predict/window` endpoint'leri otomatik olarak Transformer'i dondurmeye baslar.
 

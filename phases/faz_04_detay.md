@@ -7,8 +7,8 @@
 ## 2. Girdi & Cikti
 
 **Girdi:**
-- Faz 3 ciktilari: `processed_training_A.csv`, `feature_stats.json`, `splits.json`
-- 18 feature: HR, O2Sat, Temp, SBP, MAP, DBP, Resp, EtCO2, BaseExcess, FiO2, pH, PaCO2, BUN, Creatinine, Glucose, Lactate, WBC, Platelets
+- Faz 3 ciktilari: `processed_setAB.csv`, `feature_stats.json`, `splits.json`
+- 18 feature (feature_stats.json sirasinda): HR, O2Sat, Temp, MAP, Resp, BUN, Chloride, Creatinine, Glucose, Hct, Hgb, WBC, Platelets, Age, HospAdmTime, ICULOS, Gender_0, Gender_1
 
 **Cikti** (`sepsis-son/adim_4_YYYY-MM-DD/`):
 - `kod/`:
@@ -30,24 +30,21 @@
 
 ## 3. Teknik Adimlar
 
-1. **Feature/label hazirligi**
+1. **Feature/label hazirligi** — `processed_setAB.csv` + `splits.json` okunur; `feature_stats.json`'daki feature_order ile sutun sirasi sabitlenir
+2. **5 model egitimi (default hyperparametre)** — `sepsis-son/adim_4_*/kod/train_5_models.py` icinde dogrudan scikit-learn / xgboost API kullanilir; `sepsis-final/src/` import edilmez (kopya-uyarla politikasi):
    ```python
-   from experiments.notebook_aligned.train_notebook_approach_horizon import build_xy
-   X_train, y_train, X_val, y_val, X_test, y_test = build_xy(splits)
-   ```
-2. **5 model egitimi (default hyperparametre)**
-   ```python
-   from src.models.baseline import LogisticRegressionModel, RandomForestModel, XGBoostModel
-   from src.models.additional_models import NaiveBayesModel, GradientBoostingModel
+   # kopyala-uyarla: src/models/baseline.py referans alinarak sifirdan yazilir
+   from sklearn.linear_model import LogisticRegression
+   from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+   from sklearn.naive_bayes import GaussianNB
+   from xgboost import XGBClassifier
    models = {
-       "logistic_regression": LogisticRegressionModel(),
-       "random_forest": RandomForestModel(n_estimators=300),
-       "xgboost": XGBoostModel(),  # Faz 4.3'te grid'in en iyisiyle override
-       "gradient_boosting": GradientBoostingModel(),
-       "gaussian_nb": NaiveBayesModel(),
+       "logistic_regression": LogisticRegression(class_weight="balanced", max_iter=1000),
+       "random_forest": RandomForestClassifier(n_estimators=300, class_weight="balanced"),
+       "xgboost": XGBClassifier(scale_pos_weight=neg_pos_ratio, eval_metric="logloss"),
+       "gradient_boosting": GradientBoostingClassifier(),
+       "gaussian_nb": GaussianNB(),
    }
-   for name, m in models.items():
-       m.fit(X_train, y_train)
    ```
 3. **XGBoost minimal grid** (3×2=6 kombinasyon, sadece XGBoost icin)
    ```python
@@ -93,17 +90,13 @@
 
 ## 4. Kullanilacak Mevcut Kod
 
-| Modul | Fonksiyon/Sinif | Bu fazdaki kullanim |
+| Modul (kaynak) | Karar | Bu fazdaki kullanim |
 |---|---|---|
-| [`src/models/baseline.py`](../../src/models/baseline.py) | `LogisticRegressionModel`, `RandomForestModel`, `XGBoostModel` | model siniflari |
-| [`src/models/additional_models.py`](../../src/models/additional_models.py) | `NaiveBayesModel`, `GradientBoostingModel` | model siniflari |
-| [`experiments/notebook_aligned/train_notebook_approach_horizon.py`](../../experiments/notebook_aligned/train_notebook_approach_horizon.py) | `train_and_evaluate_model`, `build_xy` | egitim + degerlendirme |
-| [`experiments/pytorch/versioned_training.py`](../../experiments/pytorch/versioned_training.py) | `_grid_search_model`, `_expand_grid` | (referans) GridSearch yapisi |
-| [`experiments/pytorch/lead_time_analysis.py`](../../experiments/pytorch/lead_time_analysis.py) | `compute_lead_times`, `threshold_at_specificity` | lead-time hesaplama |
-| [`scripts/train_snapshot_classics.py`](../../scripts/train_snapshot_classics.py) | `main` | LR + NB snapshot egitimi |
-| [`scripts/build_snapshot_thresholds.py`](../../scripts/build_snapshot_thresholds.py) | `main`, `_select_threshold_at_specificity` | threshold guncelleme |
-| [`api/inference.py`](../../api/inference.py) | `_SNAPSHOT_MODELS`, `_positive_sepsis_proba` | mevcut model registry |
-| [`api/preprocessing.py`](../../api/preprocessing.py) | `SnapshotPreprocessor` | snapshot input transform |
+| `sepsis-final/src/models/baseline.py` | **kopya-uyarla** | `train_5_models.py` icinde scikit-learn API dogrudan kullanilir; wrapper sinif yerine fonksiyon yazilir |
+| `sepsis-final/src/models/additional_models.py` | **kopya-uyarla** | NB ve GB icin ayni yaklasim |
+| `sepsis-final/experiments/pytorch/lead_time_analysis.py` | **kopya-uyarla** | `compute_lead_times`, `threshold_at_specificity` mantigi adapt edilir |
+| `sepsis-son/backend/app/services/inference_registry.py` | **dogrudan guncelle** | 5 yeni `.pkl` path'i `_SNAPSHOT_MODELS`'a eklenir |
+| `sepsis-son/backend/app/main.py` | **degismez** | `/predict/snapshot` endpoint zaten mevcut |
 
 ## 5. Yeni Eklenecek Kod
 
@@ -138,9 +131,9 @@ def main(metrics_json: str, splits_json: str, output_csv: str) -> None: ...
 | GET | `/preprocessing/feature-stats` | — | `dict[str, FeatureStats]` | yok |
 
 **Yapilacak**:
-- 5 yeni `.pkl` dosyasi `artifacts/models/snapshot_*.pkl` olarak yazilir (mevcut kodun beklediği yer)
-- `api/inference.py::_SNAPSHOT_MODELS` listesi degismez (zaten 5 model)
-- Yeni threshold'lar `artifacts/models/snapshot_thresholds.json` icine yazilir → `api/inference.py` startup'ta okur
+- 5 yeni `.pkl` dosyasi `artifacts/models/snapshot_*.pkl` olarak yazilir
+- `backend/app/services/inference_registry.py::_SNAPSHOT_MODELS` yollari dogrulandi/guncellendi
+- Yeni threshold'lar `artifacts/models/snapshot_thresholds.json` icine yazilir → `inference_registry.py` startup'ta okur
 
 **Frontend etkisi**: `/simulator` sayfasinda 5 model kartinin risk skoru otomatik guncellenir; ek frontend degisikligi gerekmez.
 
@@ -153,6 +146,9 @@ def main(metrics_json: str, splits_json: str, output_csv: str) -> None: ...
 | `metric_bar_5_models.png` | PNG 300dpi | matplotlib `bar` (3 metrik × 5 model) | Bolum 5 — Metrik Ozeti |
 | `lead_time_5_models.png` | PNG 300dpi | matplotlib `bar` | Bolum 5 — Lead-time |
 | `xgb_grid_heatmap.png` | PNG 300dpi | seaborn `heatmap` (max_depth × lr) | Bolum 5 — XGB Grid |
+| `calibration_5_models.png` | PNG 300dpi | sklearn `calibration_curve` × 5 (Brier + ECE not) | Bolum 5 — Kalibrasyon |
+| `feature_importance_xgb_rf.png` | PNG 300dpi | matplotlib `barh` (XGB gain + RF impurity, yan yana) | Bolum 5 — Feature Onemi |
+| `confusion_matrix_5_models.png` | PNG 300dpi | sklearn `ConfusionMatrixDisplay` × 5 (1×5 subplot, threshold @ Spec=0.85) | Bolum 5 — Confusion Matrix |
 
 ## 8. rapor.md Iskeleti
 
@@ -201,7 +197,7 @@ XGBoost en iyi grid: max_depth=..., lr=...
 - [ ] `xgb_best_params.json` icinde `max_depth`, `learning_rate` var
 - [ ] `lead_time_summary.csv` 5 satir
 - [ ] Hazir `.pkl` kullanildiysa provenance ve uygunluk kontrolu rapora yazildi
-- [ ] `grafik_diagramlar/` altinda 5 PNG var
+- [ ] `grafik_diagramlar/` altinda 8 PNG var (roc, pr, metric_bar, lead_time, xgb_grid, calibration, feature_importance, confusion_matrix)
 - [ ] `/predict/snapshot` endpoint 5 model sonucu donduruyor (curl ile test)
 - [ ] Frontend `/simulator` sayfasinda 5 model kartlari risk skoru gosteriyor
 - [ ] `IMPLEMENTATION_TRACKER.md` Faz 4 durumu DONE

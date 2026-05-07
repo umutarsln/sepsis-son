@@ -27,7 +27,7 @@ Detayli planlar:
   - Transformer: Temporal Transformer
 - **Kapsam disi**: GA/PSO optimizasyon, Kalibrasyon (DCA/PR-CI/stabilite), LightGBM, CatBoost, Stacking, SMOTE.
 - **GridSearchCV**: yalniz XGBoost icin minimal grid (3×2=6 kombinasyon).
-- **Horizon**: 6 saat. **Window**: 24. **Stride**: 6. **Feature sayisi**: 18.
+- **Horizon**: Ana horizon h=6 saat. Faz 3'te h=24 ve h=0 (hasta duzeyi) da uretildi — yalniz karsilastirma/rapor amacli. **Window**: 24. **Stride**: 6. **Feature sayisi**: 18 (`feature_stats.json`'da tanimli).
 
 ## Kaynak Kod ve Varlik Politikasi
 
