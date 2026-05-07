@@ -32,7 +32,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 
 | Faz | Baslik | Durum | Cikti Klasoru | Detay | Backend | Son Guncelleme | Not |
 |---|---|---|---|---|---|---|---|
-| 1 | Kapsam + altyapi + literatur ozeti | TODO | `adim_1_YYYY-MM-DD` | [faz_01](phases/faz_01_detay.md) | yok | - | - |
+| 1 | Kapsam + altyapi + literatur ozeti | DONE | `adim_1_2026-05-07` | [faz_01](phases/faz_01_detay.md) | yok | 2026-05-07 | Ortam OK; reuse=14 kayit (6 al-degistir, 8 incelenecek); literatur=5 makale; ham PSV Faz 2'ye ertelendi |
 | 2 | EDA | TODO | `adim_2_YYYY-MM-DD` | [faz_02](phases/faz_02_detay.md) | yok | - | - |
 | 3 | Preprocessing | TODO | `adim_3_YYYY-MM-DD` | [faz_03](phases/faz_03_detay.md) | yok | - | - |
 | 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | TODO | `adim_4_YYYY-MM-DD` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | - | - |
