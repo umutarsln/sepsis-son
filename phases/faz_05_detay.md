@@ -55,7 +55,7 @@
    ```
 
 ### 3.B. Backend Live Inference
-4. **`api/inference.py` icine `_WINDOW_MODELS` lazy registry ekle**
+4. **`backend/app/services/inference_registry.py` icine `_WINDOW_MODELS` lazy registry ekle**
    ```python
    _WINDOW_MODELS = {
        "lstm": {"path": "artifacts/models/lstm.pt", "arch": "lstm"},
@@ -79,13 +79,13 @@
            })
        return {"models": results}
    ```
-6. **`api/main.py` icine `POST /predict/window`**
+6. **`backend/app/main.py` icine `POST /predict/window`**
    ```python
    @app.post("/predict/window", response_model=WindowPredictionResponse)
    def predict_window(req: WindowPredictionRequest):
        return inference_registry.predict_window(req.snapshot.dict(), req.repeat_hours)
    ```
-7. **`api/schemas.py` icine yeni schema**
+7. **`backend/app/schemas.py` icine yeni schema**
    ```python
    class WindowPredictionRequest(BaseModel):
        snapshot: PatientSnapshot
@@ -114,10 +114,9 @@
 | [`src/models/rnn.py`](../../src/models/rnn.py) | `BiRNNAttention`, `AdditiveAttention`, `build_model` | DL mimari |
 | [`experiments/pytorch/train_rnn_v2.py`](../../experiments/pytorch/train_rnn_v2.py) | `prepare_tensors`, `_train_one`, `_predict_proba`, `_collect_attention` | egitim |
 | [`experiments/pytorch/train_dl_inclusive.py`](../../experiments/pytorch/train_dl_inclusive.py) | `_prepare`, `_train`, `_predict` | (referans) DL pipeline |
-| [`api/inference.py`](../../api/inference.py) | `ModelRegistry` | mevcut registry — yeni `_WINDOW_MODELS` eklenecek |
-| [`api/preprocessing.py`](../../api/preprocessing.py) | `SnapshotPreprocessor.transform` | snapshot → 18-feature |
-| [`api/main.py`](../../api/main.py) | `app`, `/predict/snapshot` | yeni `/predict/window` benzeri yapida |
-| [`api/schemas.py`](../../api/schemas.py) | `PatientSnapshot`, `SnapshotPredictionResponse` | mevcut schema → yeni window schema |
+| [`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py) | `InferenceRegistry` | mevcut registry — yeni `_WINDOW_MODELS` eklenecek |
+| [`backend/app/main.py`](../backend/app/main.py) | `app`, `/predict/snapshot` | yeni `/predict/window` benzeri yapida |
+| [`backend/app/schemas.py`](../backend/app/schemas.py) | `PatientSnapshot`, `SnapshotPredictionResponse` | mevcut schema → yeni window schema |
 
 ## 5. Yeni Eklenecek Kod
 
@@ -137,16 +136,16 @@ def main(model_path: str, windows_npz: str, output_npz: str) -> None: ...
 
 ### Backend (kalici degisiklik — production code)
 
-[`api/inference.py`](../../api/inference.py) icine eklenecek:
+[`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py) icine eklenecek:
 - `_WINDOW_MODELS: dict[str, WindowModelConfig]` lazy registry
 - `ModelRegistry._lazy_load_dl(self, model_id: str) -> nn.Module`
 - `ModelRegistry._snapshot_to_window(self, snapshot: dict, repeat_hours: int) -> np.ndarray` — `(1, 24, 18)`
 - `ModelRegistry.predict_window(self, snapshot: dict, repeat_hours: int = 24) -> dict`
 
-[`api/schemas.py`](../../api/schemas.py) icine:
+[`backend/app/schemas.py`](../backend/app/schemas.py) icine:
 - `WindowPredictionRequest`, `WindowModelResult`, `WindowPredictionResponse`
 
-[`api/main.py`](../../api/main.py) icine:
+[`backend/app/main.py`](../backend/app/main.py) icine:
 - `POST /predict/window` route handler
 
 [`frontend/src/lib/api.ts`](../../frontend/src/lib/api.ts) icine:

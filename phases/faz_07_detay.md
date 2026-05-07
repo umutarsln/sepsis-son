@@ -77,7 +77,7 @@ Modelleri klinik olarak yorumlanabilir hale getirmek: 3 ML model (XGB/RF/LR) ici
    ```
 
 ### 3.B. Backend — Anlik SHAP Top-5
-5. **`api/inference.py` icine `_get_shap_explainer(model_id)` lazy initializer**
+5. **`backend/app/services/inference_registry.py` icine `_get_shap_explainer(model_id)` lazy initializer**
    ```python
    _SHAP_EXPLAINERS: dict[str, shap.TreeExplainer] = {}
    def _get_shap_explainer(self, model_id: str = "xgboost") -> shap.TreeExplainer:
@@ -102,7 +102,7 @@ Modelleri klinik olarak yorumlanabilir hale getirmek: 3 ML model (XGB/RF/LR) ici
            result["shap_top5"] = None
        return result
    ```
-7. **`api/schemas.py::SnapshotPredictionResponse`** icine `shap_top5: list[ShapContribution] | None`
+7. **`backend/app/schemas.py::SnapshotPredictionResponse`** icine `shap_top5: list[ShapContribution] | None`
 8. **Yeni endpoint'ler**:
    ```python
    @app.get("/artifacts/shap-summary/{model_id}")
@@ -123,9 +123,9 @@ Modelleri klinik olarak yorumlanabilir hale getirmek: 3 ML model (XGB/RF/LR) ici
 |---|---|---|
 | [`experiments/pytorch/explainability.py`](../../experiments/pytorch/explainability.py) | `shap_for_classical`, `lime_local_explanations`, `attention_heatmap`, `_write_report` | tum onceden-hesaplama |
 | [`experiments/interpretability_analysis.py`](../../experiments/interpretability_analysis.py) | `calculate_shap_values`, `calculate_integrated_gradients`, `extract_attention_weights`, `calculate_lime_explanations` | (yedek/referans) |
-| [`api/inference.py`](../../api/inference.py) | `ModelRegistry.predict_snapshot`, `_lazy_load` | SHAP top-5 entegrasyonu |
-| [`api/main.py`](../../api/main.py) | `get_feature_ranking`, `get_artifact_figure`, `get_lime_explanation` | mevcut endpoint'ler korunur |
-| [`api/schemas.py`](../../api/schemas.py) | `SnapshotPredictionResponse`, `FeatureRankingRow`, `TopFeatureContribution` | `shap_top5` alani eklenir |
+| [`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py) | `InferenceRegistry.predict_snapshot`, `_lazy_load` | SHAP top-5 entegrasyonu |
+| [`backend/app/main.py`](../backend/app/main.py) | endpoint route'lari | mevcut endpoint'ler korunur |
+| [`backend/app/schemas.py`](../backend/app/schemas.py) | `SnapshotPredictionResponse` | `shap_top5` alani eklenir |
 | [`frontend/src/app/aciklanabilirlik/page.tsx`](../../frontend/src/app/aciklanabilirlik/page.tsx) | mevcut sayfa | yeni endpoint'lere otomatik baglanir |
 
 ## 5. Yeni Eklenecek Kod
@@ -152,17 +152,17 @@ def main(bigru_path: str, transformer_path: str, X_win_test_npz: str, output_dir
 
 ### Backend (kalici degisiklik)
 
-[`api/inference.py`](../../api/inference.py):
+[`backend/app/services/inference_registry.py`](../backend/app/services/inference_registry.py):
 - `ModelRegistry._SHAP_EXPLAINERS: dict` (instance attribute)
 - `ModelRegistry._get_shap_explainer(model_id: str) -> shap.TreeExplainer`
 - `ModelRegistry.predict_snapshot` icine SHAP top-5 hesabi (XGBoost)
 
-[`api/schemas.py`](../../api/schemas.py):
+[`backend/app/schemas.py`](../backend/app/schemas.py):
 - `class ShapContribution(BaseModel): feature: str; shap_value: float; abs_shap: float`
 - `SnapshotPredictionResponse.shap_top5: list[ShapContribution] | None = None`
 - `class AttentionRow(BaseModel): timestep: int; feature: str; weight: float`
 
-[`api/main.py`](../../api/main.py):
+[`backend/app/main.py`](../backend/app/main.py):
 - `GET /artifacts/shap-summary/{model_id}` — `artifacts/results/explainability/shap_summary_<model>.json` serve
 - `GET /artifacts/attention/{model_id}` — `artifacts/results/explainability/attention_summary.json` serve
 

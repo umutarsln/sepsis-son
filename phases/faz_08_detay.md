@@ -9,11 +9,11 @@ Faz 1-7 ciktilarini standart format altinda toplamak; kod tabaninin lint + tip k
 **Girdi:**
 - Faz 1-7'nin tum `adim_X_*/` klasorleri
 - `THESIS_DOCUMENT.md`
-- `api/main.py`, `requirements.txt`
+- `backend/app/main.py`, `requirements.txt`
 
 **Cikti** (`sepsis-son/adim_8_YYYY-MM-DD/`):
 - `kod/`:
-  - `lint_check.sh` (ruff + black sepsis-son/ + api/)
+  - `lint_check.sh` (ruff + black sepsis-son/ + backend/app/)
   - `verify_pipeline_e2e.py` (Faz 1-7 endpoint'leri sirayla cagirir)
 - `rapor.md` (6 bolum + finalizasyon checklist)
 - `grafik_diagramlar/`: tum thesis grafikleri yeniden uretilip `docs/thesis/figures/` altina kopyalanir (PNG 300dpi standart)
@@ -51,7 +51,7 @@ Faz 1-7 ciktilarini standart format altinda toplamak; kod tabaninin lint + tip k
 5. **Mermaid render** — `.mmd` dosyalari `mmdc -i x.mmd -o x.png` ile PNG'ye
 
 ### 3.C. Backend Finalizasyon
-6. **Swagger ornek payload'larini guncelle** — `api/main.py` icindeki endpoint dokumanlari icine `examples=` parametreleri:
+6. **Swagger ornek payload'larini guncelle** — `backend/app/main.py` icindeki endpoint dokumanlari icine `examples=` parametreleri:
    ```python
    class SnapshotPredictionRequest(BaseModel):
        snapshot: PatientSnapshot
@@ -101,8 +101,8 @@ Faz 1-7 ciktilarini standart format altinda toplamak; kod tabaninin lint + tip k
 
 | Modul | Fonksiyon/Sinif | Bu fazdaki kullanim |
 |---|---|---|
-| `api/main.py` | tum endpoint'ler | Swagger ornek guncelleme |
-| `api/inference.py` | `inference_registry.load_all` | smoke test |
+| `backend/app/main.py` | tum endpoint'ler | Swagger ornek guncelleme |
+| `backend/app/services/inference_registry.py` | `inference_registry.load_all` | smoke test |
 | `requirements.txt` | — | versiyon kilidi |
 | `docs/thesis/THESIS_DOCUMENT.md` | — | tez derleme |
 | Faz 1-7 ciktilari (`adim_*/`) | tum dosyalar | grafik kopyalama, rapor entegrasyon |
@@ -113,8 +113,8 @@ Faz 1-7 ciktilarini standart format altinda toplamak; kod tabaninin lint + tip k
 ```bash
 #!/usr/bin/env bash
 set -e
-ruff check sepsis-son/ api/ --fix
-black sepsis-son/ api/ --check
+ruff check sepsis-son/ backend/app/ --fix
+black sepsis-son/ backend/app/ --check
 echo "Lint OK"
 ```
 
@@ -128,7 +128,7 @@ def main(api_url: str = "http://localhost:8000", output: str = "ciktilar/e2e_tes
 
 | Method | Path | Degisiklik |
 |---|---|---|
-| Tum endpoint'ler | — | Swagger `examples=` ekleme (kod degisikligi: `api/main.py`) |
+| Tum endpoint'ler | — | Swagger `examples=` ekleme (kod degisikligi: `backend/app/main.py`) |
 
 **Swagger UI** (http://localhost:8000/docs) tum endpoint'leri ornekleriyle gosterir; demo gun acik tutulur.
 

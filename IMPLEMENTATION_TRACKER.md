@@ -15,6 +15,9 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
   - `adim_X_YYYY-MM-DD/ciktilar/` (varsa: JSON/CSV ham sonuclar)
 - Backend entegrasyon adimlari Faz 4, 5, 6, 7, 8'de mevcut; Faz 1, 2, 3, 9'da yok.
 - Her fazin **detay dokumani** (`phases/faz_XX_detay.md`) calismadan **once** okunmalidir.
+- Her faz basinda reuse karari zorunlu: `al-kullan` / `al-degistir-kullan` / `sifirdan yaz`.
+- Karsilastirma adaleti icin tum deneyler ayni secili split uzerinde yurutulur.
+- Kompaktlik ilkesi: minimum dosya, minimum adim, no over-engineering.
 
 ## Durum Anahtari
 

@@ -58,6 +58,9 @@ PhysioNet 2019 ham PSV verilerini ML/DL modellerinin tukettigi temiz, normallest
        --output data/processed \
        --horizon 6 --window 24 --stride 6
    ```
+10. **Split sabitleme (karsilastirma adaleti)**:
+    - Uretilen `splits.json` Faz 4-7 boyunca degistirilmeden tekrar kullanilir.
+    - Yeni model denemeleri ayni split ile raporlanir.
 
 ## 4. Kullanilacak Mevcut Kod
 
@@ -154,6 +157,7 @@ Ham PSV → ML/DL modellerinin tukettigi formata donusum.
 - [ ] `processed_training_A.csv` olusur, satir sayisi >0
 - [ ] `feature_stats.json` icinde her feature icin mean/std var
 - [ ] `splits.json` icinde train/val/test patient_id'leri var, kesisim YOK
+- [ ] `splits.json` Faz 4-7 icin sabit referans olarak isaretlendi
 - [ ] `grafik_diagramlar/` altinda 5 PNG + 1 MMD var
 - [ ] `rapor.md` 6 bolum dolu
 - [ ] `IMPLEMENTATION_TRACKER.md` Faz 3 durumu DONE

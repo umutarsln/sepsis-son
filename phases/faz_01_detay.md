@@ -47,6 +47,11 @@ Proje kapsamini netlestirmek, calisma ortaminin (Python, kutuphaneler, veri seti
    - (opsiyonel) Calvert et al. (2016) — InSight algoritmasi
 5. **Mimari semasi (mermaid)**: PhysioNet PSV → Preprocessing → ML/DL/Transformer → Backend (`api/`) → Frontend (`/simulator`, `/aciklanabilirlik`)
 6. **Gantt cizelgesi**: 9 faz × tahmini gun sayisi (matplotlib `barh` veya `mermaid gantt`)
+7. **Hazir varlik envanteri (zorunlu)**:
+   - `sepsis-final` altindaki hazir islenmis veri (`processed_*.csv`, `splits.json`) var mi?
+   - Hazir model (`.pkl`, `.pt`) var mi?
+   - Varsa provenance notu al ve `sepsis-son` icinde yeniden kullanilabilirlik karari ver:
+     - `al-kullan`, `al-degistir-kullan`, `sifirdan yaz`
 
 ## 4. Kullanilacak Mevcut Kod
 
@@ -114,4 +119,5 @@ def verify_api_health(url: str = "http://localhost:8000/health") -> bool: ...
 - [ ] `verify_setup.py` calisir, tum kontroller PASS
 - [ ] `rapor.md` 6 bolum dolu
 - [ ] `grafik_diagramlar/` altinda 4 dosya var (2 PNG + 2 MMD)
+- [ ] Hazir varlik envanteri rapora yazildi (reuse karari net)
 - [ ] `IMPLEMENTATION_TRACKER.md` Faz 1 durumu DONE

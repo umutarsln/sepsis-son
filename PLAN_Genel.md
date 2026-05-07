@@ -69,7 +69,7 @@ adim_1_YYYY-MM-DD/
 ### 1.1 Implementasyon
 - PhysioNet 2019 dataset yapisini tanima (`data/raw/training_setA/B`)
 - Python ortami kurulumu (`pandas`, `scikit-learn`, `xgboost`, `torch`, `shap`)
-- GitHub repo duzeni ve mevcut `src/`, `experiments/`, `api/`, `frontend/` klasor organizasyonu
+- GitHub repo duzeni ve mevcut `src/`, `experiments/`, `backend/`, `frontend/` klasor organizasyonu
 - Tez kapsamina gore is paketleri ve kilometre taslari (9 faz)
 - 5-6 anahtar makalenin toplanmasi (PhysioNet Challenge 2019, BiGRU+Attention, Transformer ICU, SHAP klinik, LSTM erken tahmin)
 
@@ -86,7 +86,7 @@ adim_1_YYYY-MM-DD/
 
 ### 1.4 Backend Entegrasyon
 - (Bu fazda backend degisikligi yok)
-- Mevcut `api/main.py` saglik kontrolu, `/health` endpoint smoke test
+- Mevcut `backend/app/main.py` saglik kontrolu, `/health` endpoint smoke test
 
 ### 1.5 Faz Ciktisi
 - `adim_1_YYYY-MM-DD/` altinda `kod/`, `rapor.md`, `grafik_diagramlar/`
@@ -214,8 +214,8 @@ adim_1_YYYY-MM-DD/
   - Input: snapshot + opsiyonel `repeat_hours: int = 24`
   - Pipeline: snapshot → 18-feature → tile to `(1, 24, 18)` → DL inference
   - Output: 3 DL modeli risk + BiGRU attention agirliklari
-- `api/inference.py::ModelRegistry._WINDOW_MODELS` yeni lazy registry
-- `api/schemas.py`: `WindowPredictionRequest`, `WindowPredictionResponse`, `WindowModelResult`
+- `backend/app/services/inference_registry.py::InferenceRegistry._WINDOW_MODELS` yeni lazy registry
+- `backend/app/schemas.py`: `WindowPredictionRequest`, `WindowPredictionResponse`, `WindowModelResult`
 - Frontend: `/simulator` sayfasina "Pencere Tabanli (DL)" bolumu
 
 ### 5.5 Faz Ciktisi
@@ -277,7 +277,7 @@ adim_1_YYYY-MM-DD/
 
 ### 7.4 Backend Entegrasyon (Yeni)
 - **`/predict/snapshot` response genisletilir**: `shap_top5: list[ShapContribution]` alani eklenir (XGBoost SHAP TreeExplainer ile anlik hesap, ~5-20ms)
-- `api/inference.py::ModelRegistry._get_shap_explainer` lazy initializer
+- `backend/app/services/inference_registry.py::InferenceRegistry._get_shap_explainer` lazy initializer
 - **Yeni endpoint**: `GET /artifacts/shap-summary/{model_id}` — onceden hesaplanmis global SHAP ranking
 - **Yeni endpoint**: `GET /artifacts/attention/{model_id}` — BiGRU/Transformer 24-saat heatmap matrisi
 - Frontend: `/simulator`'da slider hareketinde Top 5 Etken canli guncellenir
@@ -307,7 +307,7 @@ adim_1_YYYY-MM-DD/
 - `docs/thesis/figures/` altina kopyalanir
 
 ### 8.4 Backend Entegrasyon
-- `api/main.py` Swagger ornek payload'larinin guncellenmesi (`json_schema_extra`)
+- `backend/app/main.py` Swagger ornek payload'larinin guncellenmesi (`json_schema_extra`)
 - `inference_registry.load_all` smoke test
 - E2E test scripti (`verify_pipeline_e2e.py`) tum endpoint'leri tarar
 
@@ -358,4 +358,4 @@ adim_1_YYYY-MM-DD/
   - `grafik_diagramlar/`
   zorunlu olarak bulunur.
 - Faz baslamadan once ilgili `sepsis-son/phases/faz_XX_detay.md` dosyasi okunmalidir.
-- Mevcut kod (`src/`, `experiments/`, `api/`, `scripts/`) **degistirilmez**, yalniz wrapper'larla cagirilir. Backend kod degisiklikleri (`api/inference.py`, `api/main.py`, `api/schemas.py`) sadece Faz 5 ve Faz 7'de planli olarak yapilir.
+- Mevcut kod (`src/`, `experiments/`, `scripts/`) **degistirilmez**, yalniz wrapper'larla cagirilir. Backend kod degisiklikleri (`backend/app/services/inference_registry.py`, `backend/app/main.py`, `backend/app/schemas.py`) sadece Faz 5 ve Faz 7'de planli olarak yapilir.

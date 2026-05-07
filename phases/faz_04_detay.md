@@ -83,6 +83,13 @@
    ```bash
    python scripts/build_snapshot_thresholds.py
    ```
+10. **Hazir model tekrar kullanim karari (opsiyonel ama oncelikli)**:
+    - Daha once egitilmis `.pkl` dosyalari varsa once su kontroller yapilir:
+      1. PhysioNet 2019 kaynagi,
+      2. 18-feature uyumu,
+      3. preprocess uyumu (log1p + scaler stratejisi),
+      4. split/provenance bilgisi.
+    - PASS ise modeli `sepsis-son` dizinine alip kullan; FAIL ise yeniden egit.
 
 ## 4. Kullanilacak Mevcut Kod
 
@@ -193,6 +200,7 @@ XGBoost en iyi grid: max_depth=..., lr=...
 - [ ] `metrics_5_models.json` 5 model icin tum metrikleri iceriyor
 - [ ] `xgb_best_params.json` icinde `max_depth`, `learning_rate` var
 - [ ] `lead_time_summary.csv` 5 satir
+- [ ] Hazir `.pkl` kullanildiysa provenance ve uygunluk kontrolu rapora yazildi
 - [ ] `grafik_diagramlar/` altinda 5 PNG var
 - [ ] `/predict/snapshot` endpoint 5 model sonucu donduruyor (curl ile test)
 - [ ] Frontend `/simulator` sayfasinda 5 model kartlari risk skoru gosteriyor
