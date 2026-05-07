@@ -1,0 +1,21 @@
+flowchart TD
+    A["Ham PSV Yukle\n(setA: 20336 + setB: 20000 hasta)"]
+    B["Hasta Bazli Split\n(train=28234 val=6051 test=6051, seed=42)"]
+    C["Gereksiz Sutun Eleme\n(22 sutun: SBP, DBP, EtCO2, Lactate vb.)"]
+    D["Forward-fill + Back-fill\n(hasta bazli, Patient_ID grubu)"]
+    E["log1p Donusumu\n(MAP, BUN, Creatinine, Glucose, WBC, Platelets)"]
+    F["StandardScaler Fit\n(YALNIZ train — val/test transform only)"]
+    G["Gender One-Hot\n(Gender_0, Gender_1)"]
+    H["Horizon Etiket\nh=6 saat onceki sepsis = HorizonLabel"]
+    I["Sliding Window\nW=24 stride=6 → 94535 pencere (train)"]
+    J["Ciktilar\nprocessed_setAB.csv, splits.json,\nfeature_stats.json, windows_train.npz"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
