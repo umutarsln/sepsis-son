@@ -33,7 +33,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | Faz | Baslik | Durum | Cikti Klasoru | Detay | Backend | Son Guncelleme | Not |
 |---|---|---|---|---|---|---|---|
 | 1 | Kapsam + altyapi + literatur ozeti | DONE | `adim_1_2026-05-07` | [faz_01](phases/faz_01_detay.md) | yok | 2026-05-07 | Ortam OK; reuse=14 kayit (6 al-degistir, 8 incelenecek); literatur=5 makale; ham PSV Faz 2'ye ertelendi |
-| 2 | EDA | TODO | `adim_2_YYYY-MM-DD` | [faz_02](phases/faz_02_detay.md) | yok | - | - |
+| 2 | EDA | DONE | `adim_2_2026-05-07` | [faz_02](phases/faz_02_detay.md) | yok | 2026-05-07 | 40336 hasta (A:20336 B:20000); sepsis=%7.27; TS medyan=38h; 27 feature>%80 missing; 6 PNG + eda_summary.json |
 | 3 | Preprocessing | TODO | `adim_3_YYYY-MM-DD` | [faz_03](phases/faz_03_detay.md) | yok | - | - |
 | 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | TODO | `adim_4_YYYY-MM-DD` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | - | - |
 | 5 | DL (LSTM/GRU/BiGRU) + Window Inference | TODO | `adim_5_YYYY-MM-DD` | [faz_05](phases/faz_05_detay.md) | /predict/window (yeni) | - | - |
