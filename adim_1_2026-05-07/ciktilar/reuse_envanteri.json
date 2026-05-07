@@ -1,0 +1,166 @@
+{
+  "base_dir": "/Users/umut/Desktop/Desktop/Final-Proje/sepsis-final",
+  "items": [
+    {
+      "rel_path": "data/processed/processed_training_A.csv",
+      "kategori": "islenmis_veri",
+      "amac": "PhysioNet 2019 setA islenmis tablosu — Faz 2/3 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 292411623,
+      "sha1_short": "4fd70464b7f4",
+      "karar": "al-degistir-kullan",
+      "not": "Once feature siralamasi ve kaynak split politikasi dogrulanacak."
+    },
+    {
+      "rel_path": "data/processed/notebook_train_test_split_h6.json",
+      "kategori": "split",
+      "amac": "Hasta bazli train/test split (h=6 etiketleme) — karsilastirma adaleti",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 1400859,
+      "sha1_short": "e123001826c3",
+      "karar": "al-degistir-kullan",
+      "not": "Patient-stratified mi dogrulanacak; aksi halde Faz 3'te yeniden uretilir."
+    },
+    {
+      "rel_path": "data/processed/train_val_test_split.json",
+      "kategori": "split",
+      "amac": "60/20/20 hasta bazli bolum dosyasi — referans",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 231044,
+      "sha1_short": "6e84e30d6548",
+      "karar": "incelenecek",
+      "not": "Faz 3'te yeniden uretim kararina kadar incelenecek."
+    },
+    {
+      "rel_path": "data/processed/summary_training_A.json",
+      "kategori": "rapor",
+      "amac": "Onceki EDA ozet metadatasi — Faz 2 baslangic referansi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 164,
+      "sha1_short": "dc146c37a5b7",
+      "karar": "incelenecek",
+      "not": "Faz 2 EDA'da yeniden uretim ile karsilastirilacak."
+    },
+    {
+      "rel_path": "artifacts/models/xgboost_h6.pkl",
+      "kategori": "model",
+      "amac": "Onceki XGBoost h=6 modeli — Faz 4 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 252241,
+      "sha1_short": "d11a1962ea69",
+      "karar": "incelenecek",
+      "not": "Faz 4'te ayni split uzerinde yeniden degerlendirilecek."
+    },
+    {
+      "rel_path": "artifacts/models/lr_h6.pkl",
+      "kategori": "model",
+      "amac": "Onceki Logistic Regression modeli — Faz 4 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 31599,
+      "sha1_short": "fd8fdb2e586f",
+      "karar": "incelenecek",
+      "not": "Provenance dogrulanacak."
+    },
+    {
+      "rel_path": "artifacts/models/rf_h6.pkl",
+      "kategori": "model",
+      "amac": "Onceki Random Forest modeli — Faz 4 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 7140505,
+      "sha1_short": "6ea74ffd3803",
+      "karar": "incelenecek",
+      "not": "Provenance dogrulanacak."
+    },
+    {
+      "rel_path": "artifacts/models/gb_h6.pkl",
+      "kategori": "model",
+      "amac": "Onceki GradientBoosting modeli — Faz 4 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 1107965,
+      "sha1_short": "66e8052133df",
+      "karar": "incelenecek",
+      "not": "Provenance dogrulanacak."
+    },
+    {
+      "rel_path": "artifacts/models/nb_h6.pkl",
+      "kategori": "model",
+      "amac": "Onceki Gaussian Naive Bayes modeli — Faz 4 reuse adayi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 123655,
+      "sha1_short": "7e46fcb08daf",
+      "karar": "incelenecek",
+      "not": "Provenance dogrulanacak."
+    },
+    {
+      "rel_path": "artifacts/models/snapshot_thresholds.json",
+      "kategori": "esik",
+      "amac": "Spec=0.85 hedefli model esik dosyasi — Faz 4 backend baglamasi",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 933,
+      "sha1_short": "e95dd611f0f7",
+      "karar": "al-degistir-kullan",
+      "not": "Faz 4'te yeniden hesaplanir; format korunur."
+    },
+    {
+      "rel_path": "artifacts/models/snapshot_classics_meta.json",
+      "kategori": "metadata",
+      "amac": "Snapshot klasik model metadatasi — referans",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 421,
+      "sha1_short": "7767423bd582",
+      "karar": "incelenecek",
+      "not": "Faz 4'te kendi metadatamizla karsilastirilacak."
+    },
+    {
+      "rel_path": "scripts/build_inference_scaler.py",
+      "kategori": "script_referans",
+      "amac": "StandardScaler uretim scripti — Faz 3 referans algoritma",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 7215,
+      "sha1_short": "45659c5f0ecb",
+      "karar": "al-degistir-kullan",
+      "not": "sepsis-son/adim_3 kod/ icine kopyalanip sadelestirilir."
+    },
+    {
+      "rel_path": "scripts/build_snapshot_thresholds.py",
+      "kategori": "script_referans",
+      "amac": "Spec=0.85 esik hesabi — Faz 4 referans algoritma",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 5069,
+      "sha1_short": "2c5799fa8323",
+      "karar": "al-degistir-kullan",
+      "not": "sepsis-son/adim_4 kod/ icine alinarak ayni split uzerinde calistirilacak."
+    },
+    {
+      "rel_path": "scripts/train_snapshot_classics.py",
+      "kategori": "script_referans",
+      "amac": "Snapshot LR/NB egitim scripti — Faz 4 referans algoritma",
+      "exists": true,
+      "type": "file",
+      "size_bytes": 5236,
+      "sha1_short": "b9c14950586a",
+      "karar": "al-degistir-kullan",
+      "not": "5 ML modeli icin uyarlanacak."
+    }
+  ],
+  "ozet": {
+    "toplam": 14,
+    "karar_dagilimi": {
+      "al-degistir-kullan": 6,
+      "incelenecek": 8
+    }
+  }
+}

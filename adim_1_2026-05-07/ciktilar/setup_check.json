@@ -1,0 +1,87 @@
+{
+  "python": {
+    "ok": true,
+    "current": "3.12.4",
+    "required": ">=3.10",
+    "platform": "macOS-15.0-arm64-arm-64bit"
+  },
+  "packages": {
+    "ok": true,
+    "details": {
+      "pandas": {
+        "ok": true,
+        "version": "2.2.3"
+      },
+      "numpy": {
+        "ok": true,
+        "version": "1.26.4"
+      },
+      "sklearn": {
+        "ok": true,
+        "version": "1.4.2"
+      },
+      "xgboost": {
+        "ok": true,
+        "version": "3.1.1"
+      },
+      "torch": {
+        "ok": true,
+        "version": "2.9.0"
+      },
+      "shap": {
+        "ok": true,
+        "version": "0.50.0"
+      },
+      "fastapi": {
+        "ok": true,
+        "version": "0.115.0"
+      },
+      "uvicorn": {
+        "ok": true,
+        "version": "0.32.0"
+      },
+      "matplotlib": {
+        "ok": true,
+        "version": "3.8.4"
+      },
+      "seaborn": {
+        "ok": true,
+        "version": "0.13.2"
+      }
+    }
+  },
+  "data_paths": {
+    "ok": true,
+    "base_dir": "/Users/umut/Desktop/Desktop/Final-Proje/sepsis-final",
+    "details": {
+      "data/processed/processed_training_A.csv": {
+        "ok": true,
+        "exists": true,
+        "type": "file",
+        "size_bytes": 292411623
+      },
+      "data/raw/sepsis_sample.csv": {
+        "ok": true,
+        "exists": true,
+        "type": "file",
+        "size_bytes": 999593
+      },
+      "artifacts/models": {
+        "ok": true,
+        "exists": true,
+        "type": "dir",
+        "entry_count": 24
+      }
+    }
+  },
+  "backend_health": {
+    "ok": true,
+    "url": "http://localhost:8000/health",
+    "status_code": 200,
+    "payload": {
+      "status": "ok",
+      "service": "sepsis-son-backend"
+    }
+  },
+  "overall_ok": true
+}
