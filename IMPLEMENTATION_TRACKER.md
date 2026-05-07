@@ -35,7 +35,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 1 | Kapsam + altyapi + literatur ozeti | DONE | `adim_1_2026-05-07` | [faz_01](phases/faz_01_detay.md) | yok | 2026-05-07 | Ortam OK; reuse=14 kayit (6 al-degistir, 8 incelenecek); literatur=5 makale; ham PSV Faz 2'ye ertelendi |
 | 2 | EDA | DONE | `adim_2_2026-05-07` | [faz_02](phases/faz_02_detay.md) | yok | 2026-05-07 | 40336 hasta (A:20336 B:20000); sepsis=%7.27; TS medyan=38h; 27 feature>%80 missing; 6 PNG + eda_summary.json |
 | 3 | Preprocessing | DONE | `adim_3_2026-05-07` | [faz_03](phases/faz_03_detay.md) | yok | 2026-05-07 | train=28234 val=6051 test=6051; 18 feature; HorizonPos=%2.71; 94535 window (W=24,s=6); splits.json frozen |
-| 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | TODO | `adim_4_YYYY-MM-DD` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | - | - |
+| 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | DONE | `adim_4_2026-05-07` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | 2026-05-07 | XGB best AUROC=0.822; GB AUROC=0.822; RF Brier=0.024 (iyi kal.); medyan lead=29-34h; 8 PNG; 5 pkl backend'e baglandi |
 | 5 | DL (LSTM/GRU/BiGRU) + Window Inference | TODO | `adim_5_YYYY-MM-DD` | [faz_05](phases/faz_05_detay.md) | /predict/window (yeni) | - | - |
 | 6 | Transformer + Karsilastirma + Lead-time | TODO | `adim_6_YYYY-MM-DD` | [faz_06](phases/faz_06_detay.md) | /models/descriptors | - | - |
 | 7 | Explainability + Canli SHAP Top-5 | TODO | `adim_7_YYYY-MM-DD` | [faz_07](phases/faz_07_detay.md) | shap_top5 + 2 yeni endpoint | - | - |
@@ -91,17 +91,17 @@ Proje aim'i (5 madde) baz alinarak su bilesenler kapsam disinda tutuldu:
 | 3.2 Tez dokumantasyonu | TODO | Methodology — Data Preprocessing + leakage onleme |
 | 3.3 Grafik/diagram | TODO | Pipeline akis (mermaid), before/after dist x3, train/val/test split bar |
 | 3.4 Backend entegrasyon | TODO | (Bu fazda backend degisikligi yok; `feature_stats.json` Faz 4'te baglanir) |
-| 3.5 Faz ciktilari dogrulama | TODO | + `ciktilar/processed_training_A.csv`, `splits.json`, `feature_stats.json` |
+| 3.5 Faz ciktilari dogrulama | TODO | + `ciktilar/processed_setAB.csv`, `splits.json`, `feature_stats.json` |
 
 ### Faz 4 — Baseline ML (5 model)
 
 | Madde | Durum | Aciklama |
 |---|---|---|
-| 4.1 Implementasyon | TODO | LR, RF, XGB, GB, NB; XGB icin 3×2=6 minimal grid |
-| 4.2 Tez dokumantasyonu | TODO | Machine Learning Models + karsilastirma |
-| 4.3 Grafik/diagram | TODO | ROC, PR, metrik bar, lead-time bar, XGB grid heatmap |
-| 4.4 Backend entegrasyon | TODO | `/predict/snapshot` mevcut; 5 yeni `.pkl` + `snapshot_thresholds.json` |
-| 4.5 Faz ciktilari dogrulama | TODO | + `metrics_5_models.json`, `xgb_best_params.json`, `lead_time_summary.csv` |
+| 4.1 Implementasyon | DONE | LR, RF, XGB(max_depth=4,lr=0.05), GB, NB; scale_pos_weight=35.89 |
+| 4.2 Tez dokumantasyonu | DONE | rapor.md 6 bolum dolu; karsilastirma tablosu + lead-time |
+| 4.3 Grafik/diagram | DONE | 8 PNG: roc, pr, metric_bar, lead_time, xgb_grid, calibration, feature_importance, confusion_matrix |
+| 4.4 Backend entegrasyon | DONE | 5 pkl + snapshot_thresholds.json; inference_registry gercek modele yukseltildi |
+| 4.5 Faz ciktilari dogrulama | DONE | metrics_5_models.json + xgb_best_params.json + lead_time_summary.csv mevcut |
 
 ### Faz 5 — DL (LSTM/GRU/BiGRU) + Window Inference
 
