@@ -31,7 +31,7 @@ Faz 5, uc egitim tier'ina (quick/standard/thorough) bolunmustur.
 | Tier | Epochs | Hidden | Batch | Patience | Durum |
 |---|---|---|---|---|---|
 | quick | 10 | 64 | 128 | — | DONE |
-| standard | 20 | 64 | 128 | 5 | Kullanici komutuyla |
+| standard | 20 | 64 | 128 | 5 | DONE |
 | thorough | 30 | 128 | 128 | 7 | Kullanici komutuyla |
 
 ## Bulgular
@@ -44,13 +44,13 @@ Faz 5, uc egitim tier'ina (quick/standard/thorough) bolunmustur.
 | GRU | **0.831** | 0.276 | **0.657** | 0.268 | 0.541 |
 | BiGRU+Attention | 0.821 | 0.282 | 0.653 | 0.266 | 0.523 |
 
-### Standard Tier (TODO — kullanici komutuna gore)
+### Standard Tier (Test Seti — 20 epoch, patience=5)
 
-| Mimari | AUROC | AUPRC | Sens@Spec=0.85 | F1 |
-|---|---|---|---|---|
-| LSTM | TODO | TODO | TODO | TODO |
-| GRU | TODO | TODO | TODO | TODO |
-| BiGRU+Attention | TODO | TODO | TODO | TODO |
+| Mimari | AUROC | AUPRC | Sens@Spec=0.85 | F1 | Threshold |
+|---|---|---|---|---|---|
+| LSTM | **0.836** | **0.301** | 0.655 | 0.269 | 0.483 |
+| GRU | **0.836** | 0.285 | **0.659** | **0.272** | 0.515 |
+| BiGRU+Attention | 0.826 | 0.282 | 0.650 | 0.266 | 0.405 |
 
 ### Thorough Tier (TODO — kullanici komutuna gore)
 

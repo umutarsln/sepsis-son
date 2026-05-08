@@ -127,9 +127,10 @@ SMOTEENN + MICE imputation + Optuna arama sepsis-early-detection'i ~0.16 AUROC a
 | 5.4 Backend entegrasyon | DONE | `POST /predict/window` + `_WINDOW_MODELS` + `WindowPrediction*` schema; curl 200 OK |
 | 5.5 Faz ciktilari dogrulama | DONE | 3 .pt + metrics_dl.json + attention_weights_bigru.npz + window_thresholds.json |
 
-**Quick tier sonuclari**: LSTM AUROC=0.831, GRU AUROC=0.831, BiGRU+Attn AUROC=0.821.
-DL modelleri flat ML'i (XGB=0.822) geciyor. AUPRC kazanimi ozellikle belirgin: +0.11.
-Standard/thorough tier kullanici komutuna gore calistirilacak.
+**Quick tier**: LSTM AUROC=0.831, GRU AUROC=0.831, BiGRU+Attn AUROC=0.821.
+**Standard tier**: LSTM AUROC=0.836, GRU AUROC=0.836, BiGRU+Attn AUROC=0.826 (+0.005 kazanim).
+DL modelleri flat ML'i (XGB=0.822) geciyor. AUPRC kazanimi belirgin: LSTM +0.12.
+Thorough tier kullanici komutuna gore calistirilacak.
 
 ### Faz 6 — Transformer + Karsilastirma + Lead-time
 
