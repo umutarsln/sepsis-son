@@ -37,7 +37,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 3 | Preprocessing | DONE | `adim_3_2026-05-07` | [faz_03](phases/faz_03_detay.md) | yok | 2026-05-07 | train=28234 val=6051 test=6051; 18 feature; HorizonPos=%2.71; 94535 window (W=24,s=6); splits.json frozen |
 | 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | DONE | `adim_4_2026-05-07` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | 2026-05-07 | XGB best AUROC=0.822; GB AUROC=0.822; RF Brier=0.024 (iyi kal.); medyan lead=29-34h; 8 PNG; 5 pkl backend'e baglandi |
 | 4.5 | Mevcut Tespit (h=0) + Horizon Karsilastirmasi | DONE | `adim_4_5_2026-05-07` | [faz_04_5](phases/faz_04_5_detay.md) | yok | 2026-05-08 | XGB h=0 AUROC=0.828 vs h=6=0.822; SMOTE+Optuna etki sinirli (hasta split); 6 PNG + enhanced JSON |
-| 5 | DL (LSTM/GRU/BiGRU) + Window Inference | TODO | `adim_5_YYYY-MM-DD` | [faz_05](phases/faz_05_detay.md) | /predict/window (yeni) | - | - |
+| 5 | DL (LSTM/GRU/BiGRU) + Window Inference | DONE (quick) | `adim_5_2026-05-08` | [faz_05](phases/faz_05_detay.md) | /predict/window | 2026-05-08 | LSTM/GRU AUROC=0.831 (>XGB=0.822); AUPRC=0.287; 8 PNG; 3 .pt; curl 200 OK |
 | 6 | Transformer + Karsilastirma + Lead-time | TODO | `adim_6_YYYY-MM-DD` | [faz_06](phases/faz_06_detay.md) | /models/descriptors | - | - |
 | 7 | Explainability + Canli SHAP Top-5 | TODO | `adim_7_YYYY-MM-DD` | [faz_07](phases/faz_07_detay.md) | shap_top5 + 2 yeni endpoint | - | - |
 | 8 | Kod Finalizasyonu + Tez Derleme | TODO | `adim_8_YYYY-MM-DD` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | - | - |
@@ -121,11 +121,15 @@ SMOTEENN + MICE imputation + Optuna arama sepsis-early-detection'i ~0.16 AUROC a
 
 | Madde | Durum | Aciklama |
 |---|---|---|
-| 5.1 Implementasyon | TODO | LSTM, GRU, BiGRU+Attention egitimi (W=24, hidden=64, dropout=0.3) |
-| 5.2 Tez dokumantasyonu | TODO | Deep Learning Models + mimari secim |
-| 5.3 Grafik/diagram | TODO | 3 train curve, 3 confusion matrix, attention heatmap, DL metric bar |
-| 5.4 Backend entegrasyon | TODO | **Yeni**: `POST /predict/window`, `_WINDOW_MODELS` registry, `WindowPrediction*` schema |
-| 5.5 Faz ciktilari dogrulama | TODO | + 3 `.pt`, `metrics_dl.json`, `attention_weights_bigru.npz` |
+| 5.1 Implementasyon | DONE | LSTM/GRU (hidden=64, 2L, dropout=0.3); BiGRU+Bahdanau Attn; quick 10 epoch |
+| 5.2 Tez dokumantasyonu | DONE | rapor.md: 3-tier tablo, attention analizi, DL vs flat ML karsilastirmasi |
+| 5.3 Grafik/diagram | DONE | 8 PNG: 3 train_curves, 3 confusion_matrix, attention_heatmap, dl_metric_comparison |
+| 5.4 Backend entegrasyon | DONE | `POST /predict/window` + `_WINDOW_MODELS` + `WindowPrediction*` schema; curl 200 OK |
+| 5.5 Faz ciktilari dogrulama | DONE | 3 .pt + metrics_dl.json + attention_weights_bigru.npz + window_thresholds.json |
+
+**Quick tier sonuclari**: LSTM AUROC=0.831, GRU AUROC=0.831, BiGRU+Attn AUROC=0.821.
+DL modelleri flat ML'i (XGB=0.822) geciyor. AUPRC kazanimi ozellikle belirgin: +0.11.
+Standard/thorough tier kullanici komutuna gore calistirilacak.
 
 ### Faz 6 — Transformer + Karsilastirma + Lead-time
 
