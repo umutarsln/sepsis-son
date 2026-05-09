@@ -40,6 +40,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 5 | DL (LSTM/GRU/BiGRU) + Window Inference | DONE | `adim_5_2026-05-08` | [faz_05](phases/faz_05_detay.md) | /predict/window | 2026-05-09 | 3 tier tamam; GRU thorough AUROC=0.841; LSTM peak standard=0.836; 8 PNG×3 tier; .pt+thresholds thorough |
 | 6 | Transformer + Karsilastirma + Lead-time | DONE | `adim_6_2026-05-09` | [faz_06](phases/faz_06_detay.md) | /predict/window (4 model) | 2026-05-09 | Transformer quick AUROC=0.813 AUPRC=0.263 Sens=0.683; 9 model CSV; 4+2 PNG; transformer.pt+threshold backend |
 | 7 | Explainability + Canli SHAP Top-5 | DONE | `adim_7_2026-05-09` | [faz_07](phases/faz_07_detay.md) | /predict/snapshot/explain + 2 GET artifact | 2026-05-09 | XGB SHAP top1=ICULOS(0.557); RF n=500; LR Independent masker; BiGRU/Transformer attention sum≈1; LIME TP/FP/FN; 4 PNG+2 attn PNG+3 HTML; whitelist 404 koruması |
+| 7.5 | Gelistirme Deneyleri (Esik+Feature+Slope+Ensemble) | DONE | `adim_7_5_2026-05-10` | — | yok | 2026-05-10 | K1: F1-max +0.089 F1 (CI ortusmuyor, anlamli) / K2: 21f minimal etki (setB join %50 eksik) / K3: AUROC+0.002 slope / K4: weighted AUROC=0.842 AUPRC=0.287; rank-based AUPRC=0.294 |
 | 8 | Kod Finalizasyonu + Tez Derleme | TODO | `adim_8_YYYY-MM-DD` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | - | - |
 | 9 | Teslim + Sunum | TODO | `adim_9_YYYY-MM-DD` | [faz_09](phases/faz_09_detay.md) | smoke checklist | - | - |
 
@@ -186,3 +187,4 @@ Backend `/predict/window` artik 4 DL modeli dondurur. Lead-time: ML 23-34h medya
 | 2026-05-07 | - | Plan sadelestirildi (12 → 9 faz) | GA/PSO ve Kalibrasyon kaldirildi; ML model seti netlestirildi (5 model) |
 | 2026-05-07 | - | Faz detay dosyalari eklendi | `phases/faz_01_detay.md` ... `faz_09_detay.md` |
 | 2026-05-07 | - | Backend kapsami genisletildi | Faz 5: `/predict/window`, Faz 7: `shap_top5` (frontend demo icin) |
+| 2026-05-10 | - | Faz 7.5 eklendi | Esik analizi (bootstrap CI+klinik maliyet), 21f/24f feature, isotonic ensemble — 5 script, 6 PNG, ozet CSV |

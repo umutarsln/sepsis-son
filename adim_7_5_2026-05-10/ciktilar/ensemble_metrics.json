@@ -1,0 +1,37 @@
+{
+  "gru_baseline": {
+    "auroc": 0.8395722516342012,
+    "auprc": 0.27304903985260087,
+    "f1": 0.2746268656716418,
+    "sens": 0.6618705035971223,
+    "spec": 0.8650752996619199,
+    "threshold": 0.06779661029577255
+  },
+  "avg": {
+    "auroc": 0.8378976667042557,
+    "auprc": 0.2807685037709243,
+    "f1": 0.27397934087555337,
+    "sens": 0.6678657074340527,
+    "spec": 0.8629751050097326,
+    "threshold": 0.05427232384681702
+  },
+  "weighted": {
+    "auroc": 0.8424036818081648,
+    "auprc": 0.28708383127985887,
+    "f1": 0.27337423312883435,
+    "sens": 0.6678657074340527,
+    "spec": 0.8625140866714476,
+    "threshold": 0.05952225998044014
+  },
+  "rank_based": {
+    "auroc": 0.8376568389791803,
+    "auprc": 0.2943548625864548,
+    "f1": 0.25937278943645364,
+    "sens": 0.6594724220623501,
+    "spec": 0.8536522897244135,
+    "threshold": 0.7941360550767897
+  },
+  "best_weight_gru": 0.7999999999999998,
+  "calibration_note": "Isotonic regression, val seti uzerinde fit edildi",
+  "vote_note": "Vote stratejisi kullanilmadi: farkli threshold'lar rank-based ile asildi"
+}

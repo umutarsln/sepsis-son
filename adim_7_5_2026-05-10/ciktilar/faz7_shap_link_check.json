@@ -1,0 +1,21 @@
+{
+  "top5_faz7": [
+    "WBC",
+    "Temp",
+    "ICULOS",
+    "HospAdmTime",
+    "Creatinine"
+  ],
+  "new_features_checked": [
+    "SBP",
+    "miss_FiO2",
+    "miss_Lactate"
+  ],
+  "found_in_top5": [],
+  "not_in_top5": [
+    "SBP",
+    "miss_FiO2",
+    "miss_Lactate"
+  ],
+  "interpretation": "Faz 7 SHAP top-5'te {'SBP', 'miss_FiO2', 'miss_Lactate'} yok (bulunan: {'WBC', 'Temp', 'ICULOS', 'HospAdmTime', 'Creatinine'}). Model bu bilgiyi zaten mevcut featurelardan çıkarıyor tezi güçleniyor."
+}

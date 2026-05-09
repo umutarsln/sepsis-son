@@ -1,0 +1,216 @@
+{
+  "xgboost": {
+    "18_feature": {
+      "auroc": 0.8219797188506922,
+      "auprc": 0.17687639148175663,
+      "f1": 0.1760346031674514,
+      "sens": 0.619961916851793,
+      "spec": 0.8490855946945948,
+      "threshold": 0.5312392115592957
+    },
+    "21_feature": {
+      "auroc": 0.8212588274116175,
+      "auprc": 0.1747292335665284,
+      "f1": 0.17797977502556528,
+      "sens": 0.6213900349095525,
+      "spec": 0.8508208012857307,
+      "threshold": 0.5241813063621521
+    },
+    "delta_auroc": -0.000721,
+    "delta_auprc": -0.002147,
+    "delta_f1": 0.001945,
+    "vif_table": [
+      {
+        "feature": "HR",
+        "vif": NaN
+      },
+      {
+        "feature": "O2Sat",
+        "vif": NaN
+      },
+      {
+        "feature": "Temp",
+        "vif": NaN
+      },
+      {
+        "feature": "MAP",
+        "vif": NaN
+      },
+      {
+        "feature": "Resp",
+        "vif": NaN
+      },
+      {
+        "feature": "BUN",
+        "vif": NaN
+      },
+      {
+        "feature": "Chloride",
+        "vif": NaN
+      },
+      {
+        "feature": "Creatinine",
+        "vif": NaN
+      },
+      {
+        "feature": "Glucose",
+        "vif": NaN
+      },
+      {
+        "feature": "Hct",
+        "vif": NaN
+      },
+      {
+        "feature": "Hgb",
+        "vif": NaN
+      },
+      {
+        "feature": "WBC",
+        "vif": NaN
+      },
+      {
+        "feature": "Platelets",
+        "vif": NaN
+      },
+      {
+        "feature": "Age",
+        "vif": NaN
+      },
+      {
+        "feature": "HospAdmTime",
+        "vif": NaN
+      },
+      {
+        "feature": "ICULOS",
+        "vif": NaN
+      },
+      {
+        "feature": "Gender_0",
+        "vif": NaN
+      },
+      {
+        "feature": "Gender_1",
+        "vif": NaN
+      },
+      {
+        "feature": "SBP",
+        "vif": NaN
+      },
+      {
+        "feature": "miss_Lactate",
+        "vif": NaN
+      },
+      {
+        "feature": "miss_FiO2",
+        "vif": NaN
+      }
+    ]
+  },
+  "random_forest": {
+    "18_feature": {
+      "auroc": 0.7979705232813216,
+      "auprc": 0.14492831060124126,
+      "f1": 0.17141282381039868,
+      "sens": 0.5921929546175817,
+      "spec": 0.8520438349390249,
+      "threshold": 0.043333333333333335
+    },
+    "21_feature": {
+      "auroc": 0.8023598669095817,
+      "auprc": 0.14754212692845511,
+      "f1": 0.1765645620615406,
+      "sens": 0.6050460171374167,
+      "spec": 0.8539600681719841,
+      "threshold": 0.045
+    },
+    "delta_auroc": 0.004389,
+    "delta_auprc": 0.002614,
+    "delta_f1": 0.005152,
+    "vif_table": [
+      {
+        "feature": "HR",
+        "vif": NaN
+      },
+      {
+        "feature": "O2Sat",
+        "vif": NaN
+      },
+      {
+        "feature": "Temp",
+        "vif": NaN
+      },
+      {
+        "feature": "MAP",
+        "vif": NaN
+      },
+      {
+        "feature": "Resp",
+        "vif": NaN
+      },
+      {
+        "feature": "BUN",
+        "vif": NaN
+      },
+      {
+        "feature": "Chloride",
+        "vif": NaN
+      },
+      {
+        "feature": "Creatinine",
+        "vif": NaN
+      },
+      {
+        "feature": "Glucose",
+        "vif": NaN
+      },
+      {
+        "feature": "Hct",
+        "vif": NaN
+      },
+      {
+        "feature": "Hgb",
+        "vif": NaN
+      },
+      {
+        "feature": "WBC",
+        "vif": NaN
+      },
+      {
+        "feature": "Platelets",
+        "vif": NaN
+      },
+      {
+        "feature": "Age",
+        "vif": NaN
+      },
+      {
+        "feature": "HospAdmTime",
+        "vif": NaN
+      },
+      {
+        "feature": "ICULOS",
+        "vif": NaN
+      },
+      {
+        "feature": "Gender_0",
+        "vif": NaN
+      },
+      {
+        "feature": "Gender_1",
+        "vif": NaN
+      },
+      {
+        "feature": "SBP",
+        "vif": NaN
+      },
+      {
+        "feature": "miss_Lactate",
+        "vif": NaN
+      },
+      {
+        "feature": "miss_FiO2",
+        "vif": NaN
+      }
+    ]
+  }
+}
