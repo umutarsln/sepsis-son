@@ -32,7 +32,7 @@ Faz 5, uc egitim tier'ina (quick/standard/thorough) bolunmustur.
 |---|---|---|---|---|---|
 | quick | 10 | 64 | 128 | — | DONE |
 | standard | 20 | 64 | 128 | 5 | DONE |
-| thorough | 30 | 128 | 128 | 7 | Kullanici komutuyla |
+| thorough | 30 | 128 | 128 | 7 | DONE |
 
 ## Bulgular
 
@@ -52,13 +52,24 @@ Faz 5, uc egitim tier'ina (quick/standard/thorough) bolunmustur.
 | GRU | **0.836** | 0.285 | **0.659** | **0.272** | 0.515 |
 | BiGRU+Attention | 0.826 | 0.282 | 0.650 | 0.266 | 0.405 |
 
-### Thorough Tier (TODO — kullanici komutuna gore)
+### Thorough Tier (Test Seti — 30 epoch, hidden=128, patience=7)
 
-| Mimari | AUROC | AUPRC | Sens@Spec=0.85 | F1 |
-|---|---|---|---|---|
-| LSTM | TODO | TODO | TODO | TODO |
-| GRU | TODO | TODO | TODO | TODO |
-| BiGRU+Attention | TODO | TODO | TODO | TODO |
+| Mimari | AUROC | AUPRC | Sens@Spec=0.85 | F1 | Threshold |
+|---|---|---|---|---|---|
+| LSTM | 0.826 | 0.276 | 0.656 | 0.264 | 0.372 |
+| GRU | **0.841** | 0.290 | **0.663** | **0.271** | 0.611 |
+| BiGRU+Attention | 0.829 | 0.283 | 0.637 | 0.265 | 0.481 |
+
+**Not**: LSTM erken durdurma (epoch 18); daha buyuk kapasitede bir miktar sapma/overfit goruldu.
+GRU ise standard tier’a gore **+0.005 AUROC** ile en iyi skoru verdi.
+
+### Tum Tier’ların Ozeti (Test AUROC)
+
+| Mimari | quick | standard | thorough |
+|---|---|---|---|
+| LSTM | 0.831 | **0.836** | 0.826 |
+| GRU | 0.831 | 0.836 | **0.841** |
+| BiGRU+Attention | 0.821 | 0.826 | 0.829 |
 
 ### Faz 4 (Flat ML) ile Karsilastirma
 
@@ -68,12 +79,14 @@ Faz 5, uc egitim tier'ina (quick/standard/thorough) bolunmustur.
 | Random Forest (h=6) | 0.824 | 0.194 | 0.608 |
 | **LSTM (quick)** | **0.831** | **0.287** | **0.635** |
 | **GRU (quick)** | **0.831** | **0.276** | **0.657** |
-| BiGRU+Attn (quick) | 0.821 | 0.282 | 0.653 |
+| **GRU (thorough)** | **0.841** | 0.290 | **0.663** |
+| BiGRU+Attn (thorough) | 0.829 | 0.283 | 0.637 |
 
 **Yorum**: DL modelleri zaten quick tier'da (sadece 10 epoch) flat ML modellerini
-asarak AUROC'ta +0.007-0.009 kazanim saglamistir. Daha belirgin fark AUPRC'da:
-LSTM %62, GRU %55 daha yuksek. Zamansal bagim modellerin sepsis ongorumune katkisi
-net olarak gorulmektedir.
+asarak AUROC'ta +0.007-0.009 kazanim saglamistir; thorough’ta **GRU AUROC=0.841** ile
+en iyi sonuc elde edildi (XGB=0.822’ye gore +0.019). Daha belirgin fark AUPRC'da:
+LSTM (standard) %70’e yakin oranda flat ML’e gore daha yuksek. Buyuk LSTM (hidden=128)
+bu veri setinde standard’dan zayif kaldi; tier secimi model-mimariye gore ayarlanmali.
 
 ### Attention Analizi
 
@@ -81,25 +94,20 @@ BiGRU+Attention modeli 24 saatlik pencere boyunca odaklanma dagiliminii gonderme
 Test setindeki pozitif hastalarda model **son saatlere** (saat 22-24) daha fazla agirlik
 vermekte, bu da yeni olcumlerin karar icin daha belirleyici oldugunu gostermektedir.
 
-- En yogun 3 saat: [24, 23, 22] (agirliklar: 0.059, 0.057, 0.053)
-- Son 6 saat toplam agirlik: ~0.29 (toplamda ~1.0)
+- Quick tier ornek: en yogun 3 saat [24, 23, 22] (agirliklar ~0.059, 0.057, 0.053)
+- Thorough BiGRU: ayni bolge daha keskin (ornek ort. agirliklar ~0.27, 0.17, 0.09) — son saatlere odak guclenmis
 
-### Grafikler (quick tier)
+### Grafikler (tier basina 8 PNG)
 
-- `grafik_diagramlar/quick/train_curves_lstm.png` — LSTM loss + val AUROC
-- `grafik_diagramlar/quick/train_curves_gru.png` — GRU loss + val AUROC
-- `grafik_diagramlar/quick/train_curves_bigru_attn.png` — BiGRU loss + val AUROC
-- `grafik_diagramlar/quick/confusion_matrix_lstm.png` — Threshold @ Spec=0.85
-- `grafik_diagramlar/quick/confusion_matrix_gru.png`
-- `grafik_diagramlar/quick/confusion_matrix_bigru_attn.png`
-- `grafik_diagramlar/quick/attention_heatmap_bigru.png` — 24 saat attention
-- `grafik_diagramlar/quick/dl_metric_comparison.png` — 3 model grouped bar
+Her tier icin: `grafik_diagramlar/{quick,standard,thorough}/` altinda
+`train_curves_*`, `confusion_matrix_*`, `attention_heatmap_bigru.png`,
+`dl_metric_comparison.png`.
 
 ## Backend Entegrasyonu
 
 - `POST /predict/window` endpointi eklendi (`backend/app/main.py`)
 - 3 DL modeli lazy-load ile yuklenir (`backend/app/services/inference_registry.py`)
-- `window_thresholds.json`: LSTM=0.483, GRU=0.541, BiGRU+Attn=0.523
+- `window_thresholds.json` (thorough sonrasi): LSTM=0.372, GRU=0.611, BiGRU+Attn=0.481
 - Model dosyalari: `backend/artifacts/models/{lstm,gru,bigru_attn}.pt`
 - BiGRU+Attn 24-uzunluk `attention_weights` dondurur; LSTM/GRU icin `null`
 - Curl smoke test: HTTP 200 — 3 model + attention_weights dolu
@@ -117,11 +125,13 @@ vermekte, bu da yeni olcumlerin karar icin daha belirleyici oldugunu gostermekte
 
 ## Kararlar
 
-- Backend production modeli: **LSTM ve GRU** (en yuksek AUROC=0.831); BiGRU+Attn
-  attention interpretability icin dahil edildi.
-- `/predict/window` 3 modeli dondurur; attention_weights BiGRU icin dolu.
-- Standard/thorough tier kullanici komutuna gore calistirilacak.
-- Frontend TypeScript stub'lari asagida belgelenmi ve Faz 8/9'a ertelendi.
+- Backend `/predict/window` **thorough** agirliklariyla guncel: `lstm.pt`, `gru.pt`,
+  `bigru_attn.pt` ve `window_thresholds.json` en son thorough kosusundan.
+- En iyi test AUROC: **GRU 0.841**; LSTM icin en iyi tablo **standard** tier (0.836);
+  tezde tier karsilastirmasi tablo ile sunulur.
+- BiGRU+Attn attention interpretability icin korunur.
+- `/predict/window` 3 modeli dondurur; `attention_weights` yalnizca BiGRU icin dolu.
+- Frontend TypeScript stub'lari asagida belgelenmis; Faz 8/9’da uygulanacak.
 
 ## Tezde Karsiligi
 
