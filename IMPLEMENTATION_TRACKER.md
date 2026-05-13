@@ -41,7 +41,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 6 | Transformer + Karsilastirma + Lead-time | DONE | `adim_6_2026-05-09` | [faz_06](phases/faz_06_detay.md) | /predict/window (4 model) | 2026-05-09 | Transformer quick AUROC=0.813 AUPRC=0.263 Sens=0.683; 9 model CSV; 4+2 PNG; transformer.pt+threshold backend |
 | 7 | Explainability + Canli SHAP Top-5 | DONE | `adim_7_2026-05-09` | [faz_07](phases/faz_07_detay.md) | /predict/snapshot/explain + 2 GET artifact | 2026-05-09 | XGB SHAP top1=ICULOS(0.557); RF n=500; LR Independent masker; BiGRU/Transformer attention sum≈1; LIME TP/FP/FN; 4 PNG+2 attn PNG+3 HTML; whitelist 404 koruması |
 | 7.5 | Gelistirme Deneyleri (Esik+Feature+Slope+Ensemble) | DONE | `adim_7_5_2026-05-10` | — | yok | 2026-05-10 | K1: F1-max +0.089 F1 (CI ortusmuyor, anlamli) / K2: 21f minimal etki (setB join %50 eksik) / K3: AUROC+0.002 slope / K4: weighted AUROC=0.842 AUPRC=0.287; rank-based AUPRC=0.294 |
-| 8 | Kod Finalizasyonu + Tez Derleme | TODO | `adim_8_YYYY-MM-DD` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | - | - |
+| 8 | Kod Finalizasyonu + Tez Derleme | DONE | `adim_8_2026-05-10` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | 2026-05-10 | 13 endpoint (7 yeni); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG; THESIS_DOCUMENT.md 9 bolum |
 | 9 | Teslim + Sunum | TODO | `adim_9_YYYY-MM-DD` | [faz_09](phases/faz_09_detay.md) | smoke checklist | - | - |
 
 ---
@@ -188,3 +188,4 @@ Backend `/predict/window` artik 4 DL modeli dondurur. Lead-time: ML 23-34h medya
 | 2026-05-07 | - | Faz detay dosyalari eklendi | `phases/faz_01_detay.md` ... `faz_09_detay.md` |
 | 2026-05-07 | - | Backend kapsami genisletildi | Faz 5: `/predict/window`, Faz 7: `shap_top5` (frontend demo icin) |
 | 2026-05-10 | - | Faz 7.5 eklendi | Esik analizi (bootstrap CI+klinik maliyet), 21f/24f feature, isotonic ensemble — 5 script, 6 PNG, ozet CSV |
+| 2026-05-10 | - | Faz 8 tamamlandi | 7 yeni endpoint (toplam 13); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG docs/thesis/; THESIS_DOCUMENT.md 9 bolum |
