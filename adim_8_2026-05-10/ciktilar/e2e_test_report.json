@@ -1,0 +1,127 @@
+{
+  "base_url": "http://localhost:8000",
+  "timestamp": "2026-05-19T22:48:40",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "pass_rate": "13/13",
+  "results": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "description": "Servis saglik kontrolu",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.6,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/models/descriptors",
+      "description": "Model tanim metrikleri",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.6,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/preprocessing/feature-stats",
+      "description": "Oznitelik on-islem istatistikleri",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.8,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/patients/presets",
+      "description": "Klinik hasta on-ayarlari",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.6,
+      "passed": true
+    },
+    {
+      "method": "POST",
+      "path": "/predict/snapshot",
+      "description": "Snapshot ML tahmini",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 15.5,
+      "passed": true
+    },
+    {
+      "method": "POST",
+      "path": "/predict/snapshot/explain",
+      "description": "Snapshot + SHAP aciklamasi",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 1371.9,
+      "passed": true
+    },
+    {
+      "method": "POST",
+      "path": "/predict/window",
+      "description": "Pencere DL tahmini",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 24.3,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/shap-summary/xgboost",
+      "description": "XGBoost SHAP global ozet",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 1.0,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/attention/bigru_attn",
+      "description": "BiGRU attention isi haritasi",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.9,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/feature-ranking",
+      "description": "Feature onem sirasi",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.8,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/lime",
+      "description": "LIME ornek aciklamalari",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.8,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/version-comparison",
+      "description": "ML vs DL karsilastirma",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.9,
+      "passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/lead-time",
+      "description": "Erken uyari sure analizi",
+      "expected_status": 200,
+      "actual_status": 200,
+      "latency_ms": 0.9,
+      "passed": true
+    }
+  ]
+}

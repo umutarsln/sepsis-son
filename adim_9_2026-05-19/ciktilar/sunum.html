@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sepsis Erken Tahmin — Sunum</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/theme/white.css" />
+  <style>
+    .reveal section img { max-height: 420px; border: 1px solid #ddd; }
+    .reveal h1, .reveal h2 { text-transform: none; }
+    .small { font-size: 0.75em; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <h1>Sepsis Erken Tahmini</h1>
+        <p>PhysioNet 2019 · ML + DL + Transformer</p>
+        <p class="small">Sepsis-Son · Bitirme Projesi</p>
+      </section>
+      <section>
+        <h2>Problem</h2>
+        <ul>
+          <li>Sepsiste erken mudahale mortalite ve kalis suresini iyilestirir.</li>
+          <li>Geleneksel skorlar gec veya degisken hassasiyet verebilir.</li>
+          <li>Hedef: ICU zaman serisinden <strong>h = 6 saat</strong> onculuklu risk + aciklanabilirlik.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Veri seti</h2>
+        <ul>
+          <li><strong>PhysioNet Challenge 2019</strong> (set A + B)</li>
+          <li>Hasta bazli stratify split · tek veri kaynagi (MIMIC kapsam disi)</li>
+          <li>18 ozellik · horizon etiketi · DL icin W=24, stride=6</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Pipeline</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/01_pipeline.png" alt="Pipeline" />
+      </section>
+      <section>
+        <h2>5 ML modeli</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/02_ml_metrik.png" alt="ML metrik" />
+      </section>
+      <section>
+        <h2>3 DL modeli (ozet)</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/03_dl_metrik.png" alt="DL metrik" />
+      </section>
+      <section>
+        <h2>9 model — ROC</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/04_9model_roc.png" alt="ROC 9 model" />
+      </section>
+      <section>
+        <h2>Lead-time</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/05_lead_time.png" alt="Lead time" />
+      </section>
+      <section>
+        <h2>SHAP (XGBoost)</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/06_shap_xgb.png" alt="SHAP" />
+      </section>
+      <section>
+        <h2>Attention (BiGRU, 24 saat)</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/07_attention_bigru.png" alt="Attention" />
+      </section>
+      <section>
+        <h2>Yerel / global aciklama</h2>
+        <img src="../grafik_diagramlar/sunum_ana_grafikler/08_lime_local.png" alt="Aciklama ozeti" />
+        <p class="small">LIME TP/FP/FN: demo sirasinda /aciklanabilirlik sayfasinda HTML embed.</p>
+      </section>
+      <section>
+        <h2>Canli demo akisi</h2>
+        <img src="../grafik_diagramlar/demo_akis_diagrami.png" alt="Demo akis" />
+      </section>
+      <section>
+        <h2>Sonuc ve katki</h2>
+        <ul>
+          <li>9 model karsilastirmasi (AUROC, AUPRC, Sens@Spec=0.85, lead-time)</li>
+          <li>FastAPI (13 endpoint) + Next.js demo</li>
+          <li>SHAP + LIME + Attention ile aciklanabilirlik</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Kisitlar ve gelecek</h2>
+        <ul>
+          <li>Tek kohort (PhysioNet); prospektif validasyon yok</li>
+          <li>Sinif dengesizligi → F1 dusuk; esik klinik maliyet ile tartisilmali</li>
+          <li>Paralel gelecek deney planlari: <code>phases/parallel_future/</code></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Tesekkurler</h2>
+        <p>Sorulariniz?</p>
+      </section>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: 'slide',
+    });
+  </script>
+</body>
+</html>

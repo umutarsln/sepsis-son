@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph nav [Navigasyon]
+    Home["Ana sayfa / Sidebar"]
+  end
+  subgraph sim [Simulator]
+    Snap["5 ML snapshot"]
+    ShapLive["Canli SHAP Top-5"]
+    Win["4 DL pencere"]
+  end
+  subgraph xai [Aciklanabilirlik]
+    GSHAP["Global SHAP"]
+    Attn["Attention 24h"]
+    LIME["LIME TP/FP/FN HTML"]
+  end
+  subgraph meta [Modeller]
+    Tab["9 model tablosu"]
+    Radar["Radar / karsilastirma"]
+  end
+  Home --> Snap
+  Snap --> ShapLive
+  ShapLive --> Win
+  Win --> GSHAP
+  GSHAP --> Attn
+  Attn --> LIME
+  LIME --> Tab
+  Tab --> Radar
