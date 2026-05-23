@@ -1,0 +1,25 @@
+{
+  "reference_project": "sepsis-early-detection",
+  "adopted": [
+    "Optuna Bayesian HPO (XGB + RF)",
+    "metadata.json model versiyonlama",
+    "Val AUROC ile hiperparametre secimi"
+  ],
+  "rejected_for_h6_early_detection": [
+    "SMOTEENN 1:1 (hasta-bazli split ile yapay metrik sismesi)",
+    "SepsisLabel / anlik tespit hedefi",
+    "Patient_ID, Hour, Unit1/2 feature olarak",
+    "Satir-bazli cross_validate (hasta ici sizinti)",
+    "F1 optimizasyonu resampled CV uzerinde",
+    "Split-bazli IterativeImputer (train-only scaler zaten var)"
+  ],
+  "our_protocol": {
+    "label": "HorizonLabel",
+    "horizon_hours": 6,
+    "features": 18,
+    "imbalance": "scale_pos_weight / class_weight (SMOTE yok)",
+    "split": "patient-level frozen splits.json",
+    "threshold": "validation Spec>=0.85",
+    "report_metrics_on": "test"
+  }
+}

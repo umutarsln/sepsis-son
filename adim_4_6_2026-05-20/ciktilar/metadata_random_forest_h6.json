@@ -1,0 +1,32 @@
+{
+  "name": "Random Forest (Optuna h=6)",
+  "version": "h6_optuna_v1",
+  "timestamp": "20260523_002741",
+  "task": {
+    "horizon_hours": 6,
+    "label": "HorizonLabel"
+  },
+  "eval_split": "test",
+  "threshold_policy": "specificity>=0.85 on validation",
+  "metrics": {
+    "AUC-ROC": 0.8143003399112861,
+    "AUPRC": 0.15139961020967002,
+    "F1 Score": 0.17861715749039692,
+    "Sensitivity_at_Spec85": 0.6198032370675975,
+    "Brier": 0.1327349598483302,
+    "threshold": 0.46276382697619034
+  },
+  "params": {
+    "n_estimators": 248,
+    "max_depth": 10,
+    "min_samples_split": 3,
+    "min_samples_leaf": 7,
+    "max_features": "log2"
+  },
+  "tags": [
+    "h6",
+    "optuna",
+    "early_detection_adapted",
+    "no_smote"
+  ]
+}
