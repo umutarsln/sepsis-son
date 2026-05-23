@@ -290,7 +290,7 @@ def main(
 ) -> dict:
     """5 ML modelini SepsisLabel (h=0) hedefiyle egitir, degerlendirir.
 
-    Backend'e pkl kayit yapilmaz — sadece analitik/demonstratif amac.
+    Backend'e pkl kayit Faz 4.7'de yapilir (`train_horizon_models.py`).
 
     Args:
         csv: processed_setAB.csv yolu.
