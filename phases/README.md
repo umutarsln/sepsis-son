@@ -30,6 +30,8 @@ Detay dosyalari [`parallel_future/`](parallel_future/) alt klasorunde tutulur; h
 
 Cikti klasoru (uygulama baslayinca): `adim_A1_YYYY-MM-DD` … `adim_A5_YYYY-MM-DD` (Faz 9 `adim_9_*` ile karismaz).
 
+Paralel **Adim 10** (frozen split'e dokunmadan v2 on-isleme + SMOTETomek ML yan hatti): ana rapor repo kokunde [`../adim_10_2026-05-23/rapor.md`](../adim_10_2026-05-23/rapor.md).
+
 ## Standart Detay Dosyasi Iskeleti (9 Bolum)
 
 Her `faz_XX_detay.md` su sabit yapiyi izler:

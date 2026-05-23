@@ -67,7 +67,7 @@ mpl.rcParams.update(
 
 MODEL_DISPLAY = {
     "logistic_regression": "Lojistik Regresyon",
-    "random_forest": "Rastgele Orman",
+    "random_forest": "Random Forest",
     "xgboost": "XGBoost",
     "gradient_boosting": "Gradyan Artirma",
     "gaussian_nb": "Gaussian NB",

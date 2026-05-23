@@ -66,7 +66,7 @@ mpl.rcParams.update(
 
 MODEL_DISPLAY = {
     "logistic_regression": "Lojistik Regresyon",
-    "random_forest": "Rastgele Orman",
+    "random_forest": "Random Forest",
     "xgboost": "XGBoost",
     "gradient_boosting": "Gradyan Artirma",
     "gaussian_nb": "Gaussian NB",
@@ -353,7 +353,7 @@ def save_feature_importance(xgb_model: XGBClassifier, rf_model: RandomForestClas
     feats_rf = [feature_order[i] for i in rf_order]
     ax2.barh(feats_rf, rf_imp[rf_order])
     ax2.set_xlabel("Onemi (Safsizlik Azalmasi)")
-    ax2.set_title("Rastgele Orman Feature Onemi")
+    ax2.set_title("Random Forest Feature Onemi")
 
     plt.suptitle("Feature Onemi Karsilastirmasi", fontsize=13)
     plt.tight_layout()

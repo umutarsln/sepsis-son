@@ -3,6 +3,12 @@ data/
 __pycache__/
 *.py[cod]
 
+# Adim 10 — script ile uretilen artefaktlar (kod + rapor takip edilir)
+adim_10_2026-05-23/ciktilar/*
+!adim_10_2026-05-23/ciktilar/.gitkeep
+adim_10_2026-05-23/grafik_diagramlar/*
+!adim_10_2026-05-23/grafik_diagramlar/.gitkeep
+
 # Ayri git reposu: sepsis-back (backend/ klasoru icinde)
 backend/
 

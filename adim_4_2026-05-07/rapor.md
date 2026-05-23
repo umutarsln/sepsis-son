@@ -78,3 +78,11 @@ Gradient Boosting ve XGBoost, AUROC (~0.822) ve Sensitivity@Spec=0.85 (~0.62) me
 - Bolum 5 (Makine Ogrenmesi Modelleri): 5-model karsilastirma tablosu + ROC/PR/metrik grafikleri
 - Bolum 5.2 (XGBoost): grid arama heatmap, en iyi parametreler, feature importance
 - Bolum 5.3 (Karsilastirma): confusion matrix + kalibrasyon + lead-time analizi
+
+---
+
+## Takip Notu — Adim 10 (SMOTETomek + 20 ozellik, 2026-05-23)
+
+Ana baseline (18 ozellik, `scale_pos_weight` / `class_weight`) bu raporda korunur. **Adim 10:** `processed_setAB_v2.csv` uzerinden `imblearn`'in **SMOTETomek** yalnizca **train satirlari** ile dengelenmis alternatif `.pkl` seti (`snapshot_smote_*`) uretilir; val/test ile esik tayini ana protokolle aynidir (Spec=0.85). Backend varsayilan uc noktalari varsayilan (18f) paket kullanir; uzatilmis modeller icin manuel yukleme veya ayri profile gerektirir.
+
+Komutlar ve yan-hat artefakt listesi: [`adim_10_2026-05-23/rapor.md`](../adim_10_2026-05-23/rapor.md).

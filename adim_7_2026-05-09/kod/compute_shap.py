@@ -69,7 +69,7 @@ LINEAR_MODELS = {
 }
 DISPLAY = {
     "xgboost":            "XGBoost",
-    "random_forest":      "Rastgele Orman",
+    "random_forest":      "Random Forest",
     "logistic_regression": "Lojistik Reg.",
 }
 

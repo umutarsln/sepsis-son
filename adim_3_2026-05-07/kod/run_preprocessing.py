@@ -23,10 +23,11 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -407,6 +408,91 @@ def build_windows(
 # 6. Grafik uretimi
 # ---------------------------------------------------------------------------
 
+
+def _histogram_input_array(values: Any) -> np.ndarray:
+    """Dagilim grafikleri icin 1 boyutlu ``float64`` NumPy dizisi uretir.
+
+    Args:
+        values: Tek boyutlu seri benzeri (Series, ndarray vb.) sayisal ornekler.
+
+    Returns:
+        Sonlu (+/-Inf haric) degerleri iceren 1 boyut ndarray (float64).
+    """
+    arr = np.asarray(pd.Series(values, copy=False).to_numpy(copy=False))
+    arr = np.ravel(np.asarray(arr, dtype=np.float64))
+    return arr[np.isfinite(arr)]
+
+
+def _histogram_uniform_counts_edges(arr: np.ndarray, bins: int) -> tuple[np.ndarray, np.ndarray]:
+    """Esit genislikli bin kenarlari ile histogram sayimi (``np.histogram`` alternatifi).
+
+    Python 3.14 ile bazi NumPy surumlerinde ``np.histogram`` ic dongusunde yayin hatası
+    goruldugu icin ``searchsorted`` + ``bincount`` kullanilir (on-isleme rapor grafikleri).
+
+    Args:
+        arr: Tek boyut, sonlu `float64` degerler.
+        bins: Pozitif bin sayisi.
+
+    Returns:
+        ``(counts, edges)``: ``counts`` boyutu ``bins``, ``edges`` boyutu ``bins + 1``.
+    """
+    if arr.size == 0 or bins < 1:
+        return np.zeros(0), np.linspace(0.0, 1.0, max(bins + 1, 2))
+    lo = float(np.min(arr))
+    hi = float(np.max(arr))
+    if not np.isfinite(lo) or not np.isfinite(hi):
+        edges = np.linspace(0.0, 1.0, bins + 1, dtype=np.float64)
+        return np.zeros(bins, dtype=np.float64), edges
+    if hi <= lo:
+        eps = np.finfo(np.float64).eps
+        edges = np.array([lo, lo + eps], dtype=np.float64)
+        return np.array([float(arr.size)], dtype=np.float64), edges
+    edges = np.linspace(lo, hi, bins + 1, dtype=np.float64)
+    ix = np.searchsorted(edges, arr, side="right") - 1
+    ix = np.clip(ix, 0, bins - 1)
+    counts = np.bincount(ix, minlength=bins).astype(np.float64)
+    return counts, edges
+
+
+def _draw_histogram_bins(
+    ax: Axes,
+    values: Any,
+    *,
+    bins: int,
+    color: str,
+    edgecolor: str,
+    alpha: float,
+) -> None:
+    """``Axes.hist`` yerine düz çubuk + güvenli bin sayimi ile histogram çizer.
+
+    Matplotlib dahili histogramu ve bazı ortamlarda ``np.histogram`` Python 3.14 ile yayin hatasına
+    düşebiliyor; ``_histogram_uniform_counts_edges`` kullanilir.
+
+    Args:
+        ax: Hedef eksen.
+        values: Seri-benzeri 1 boyutlu ham sayilar.
+        bins: Kutucuk sayisi.
+        color: Çubuk dolgu rengi.
+        edgecolor: Çubuk çerçeve rengi.
+        alpha: Opaklık.
+    """
+    arr = _histogram_input_array(values)
+    if arr.size == 0:
+        return
+    counts, edges = _histogram_uniform_counts_edges(arr, bins)
+    widths = np.diff(edges)
+    centers = edges[:-1] + widths / 2.0
+    ax.bar(
+        centers,
+        counts,
+        width=widths,
+        align="center",
+        color=color,
+        edgecolor=edgecolor,
+        alpha=alpha,
+    )
+
+
 def make_figures(
     df_raw: pd.DataFrame,
     df_proc: pd.DataFrame,
@@ -435,11 +521,25 @@ def make_figures(
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
         hr_raw = df_raw["HR"].dropna()
         hr_proc = df_proc["HR"].dropna()
-        axes[0].hist(hr_raw.clip(0, 250), bins=60, color="steelblue", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[0],
+            hr_raw.clip(0, 250),
+            bins=60,
+            color="steelblue",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[0].set_xlabel("HR (bpm)")
         axes[0].set_ylabel("Satir Sayisi")
         axes[0].set_title("HR — Ham Dagilim")
-        axes[1].hist(hr_proc, bins=60, color="tomato", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[1],
+            hr_proc,
+            bins=60,
+            color="tomato",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[1].set_xlabel("HR (z-score)")
         axes[1].set_ylabel("Satir Sayisi")
         axes[1].set_title("HR — StandardScaler Sonrasi")
@@ -453,11 +553,25 @@ def make_figures(
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
         t_raw = df_raw["Temp"].dropna()
         t_proc = df_proc["Temp"].dropna()
-        axes[0].hist(t_raw.clip(30, 43), bins=60, color="steelblue", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[0],
+            t_raw.clip(30, 43),
+            bins=60,
+            color="steelblue",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[0].set_xlabel("Sicaklik (°C)")
         axes[0].set_ylabel("Satir Sayisi")
         axes[0].set_title("Temp — Ham Dagilim")
-        axes[1].hist(t_proc, bins=60, color="tomato", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[1],
+            t_proc,
+            bins=60,
+            color="tomato",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[1].set_xlabel("Temp (z-score)")
         axes[1].set_ylabel("Satir Sayisi")
         axes[1].set_title("Temp — StandardScaler Sonrasi")
@@ -472,11 +586,25 @@ def make_figures(
         lac_raw = df_raw["Lactate"].dropna().clip(lower=0)
         lac_log = np.log1p(lac_raw)
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-        axes[0].hist(lac_raw.clip(0, 30), bins=50, color="steelblue", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[0],
+            lac_raw.clip(0, 30),
+            bins=50,
+            color="steelblue",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[0].set_xlabel("Laktat (mmol/L)")
         axes[0].set_ylabel("Satir Sayisi")
         axes[0].set_title("Lactate — Ham Dagilim")
-        axes[1].hist(lac_log, bins=50, color="mediumseagreen", edgecolor="white", alpha=0.85)
+        _draw_histogram_bins(
+            axes[1],
+            lac_log,
+            bins=50,
+            color="mediumseagreen",
+            edgecolor="white",
+            alpha=0.85,
+        )
         axes[1].set_xlabel("log1p(Laktat)")
         axes[1].set_ylabel("Satir Sayisi")
         axes[1].set_title("Lactate — log1p Sonrasi")
@@ -491,13 +619,34 @@ def make_figures(
             bun_log = np.log1p(bun_raw)
             bun_scaled = df_proc["BUN"].dropna()
             fig, axes = plt.subplots(1, 3, figsize=(14, 4))
-            axes[0].hist(bun_raw.clip(0, 150), bins=50, color="steelblue", edgecolor="white", alpha=0.85)
+            _draw_histogram_bins(
+                axes[0],
+                bun_raw.clip(0, 150),
+                bins=50,
+                color="steelblue",
+                edgecolor="white",
+                alpha=0.85,
+            )
             axes[0].set_xlabel("BUN (mg/dL)")
             axes[0].set_title("BUN — Ham Dagilim")
-            axes[1].hist(bun_log, bins=50, color="mediumseagreen", edgecolor="white", alpha=0.85)
+            _draw_histogram_bins(
+                axes[1],
+                bun_log,
+                bins=50,
+                color="mediumseagreen",
+                edgecolor="white",
+                alpha=0.85,
+            )
             axes[1].set_xlabel("log1p(BUN)")
             axes[1].set_title("BUN — log1p Sonrasi")
-            axes[2].hist(bun_scaled, bins=50, color="tomato", edgecolor="white", alpha=0.85)
+            _draw_histogram_bins(
+                axes[2],
+                bun_scaled,
+                bins=50,
+                color="tomato",
+                edgecolor="white",
+                alpha=0.85,
+            )
             axes[2].set_xlabel("BUN (z-score)")
             axes[2].set_title("BUN — Scaled")
             for ax in axes:

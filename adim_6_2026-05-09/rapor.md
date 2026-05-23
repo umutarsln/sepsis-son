@@ -43,7 +43,7 @@ Early stopping: 15 epoch sonunda tetiklendi (best val AUROC @ epoch 8 = 0.8161).
 | Aile | Model | AUROC | AUPRC | Sens@Spec=0.85 | Lead-time (medyan, h) |
 |---|---|---|---|---|---|
 | ML | Lojistik Reg. | 0.744 | 0.109 | 0.520 | 34 |
-| ML | Rastgele Orman | 0.798 | 0.145 | 0.592 | 31 |
+| ML | Random Forest | 0.798 | 0.145 | 0.592 | 31 |
 | ML | XGBoost | 0.822 | 0.177 | 0.620 | 30 |
 | ML | Gradyan Artirma | 0.822 | 0.164 | 0.624 | 30 |
 | ML | Gaussian NB | 0.740 | 0.072 | 0.476 | 23 |

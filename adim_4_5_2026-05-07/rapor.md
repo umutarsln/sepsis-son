@@ -40,7 +40,7 @@ Bu fazda **3 katman** analiz yapilmistir:
 | Model | AUROC | AUPRC | Sens@Spec=0.85 | F1 | Brier |
 |---|---|---|---|---|---|
 | Lojistik Regresyon | 0.743 | 0.071 | 0.521 | 0.110 | 0.197 |
-| Rastgele Orman | 0.795 | 0.105 | 0.593 | 0.128 | 0.017 |
+| Random Forest | 0.795 | 0.105 | 0.593 | 0.128 | 0.017 |
 | XGBoost | **0.828** | **0.136** | 0.632 | 0.128 | 0.143 |
 | Gradyan Artirma | 0.827 | 0.118 | **0.634** | 0.128 | **0.017** |
 | Gaussian NB | 0.741 | 0.047 | 0.484 | 0.099 | 0.085 |

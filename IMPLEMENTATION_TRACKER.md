@@ -46,8 +46,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 7.5 | Gelistirme Deneyleri (Esik+Feature+Slope+Ensemble) | DONE | `adim_7_5_2026-05-10` | — | yok | 2026-05-10 | K1: F1-max +0.089 F1 (CI ortusmuyor, anlamli) / K2: 21f minimal etki (setB join %50 eksik) / K3: AUROC+0.002 slope / K4: weighted AUROC=0.842 AUPRC=0.287; rank-based AUPRC=0.294 |
 | 8 | Kod Finalizasyonu + Tez Derleme | DONE | `adim_8_2026-05-10` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | 2026-05-10 | 13 endpoint (7 yeni); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG; THESIS_DOCUMENT.md 9 bolum |
 | 9 | Teslim + Sunum | DONE | `adim_9_2026-05-19` | [faz_09](phases/faz_09_detay.md) | smoke checklist | 2026-05-19 | sunum.html + 8 PNG + executive_summary + smoke checklist; demo_akis mermaid |
-
----
+| 10 | Yogunluk + IterativeImputer + SMOTETomek (v2 kolu) | DONE | `adim_10_2026-05-23` | — | opsiyonel `snapshot_smote_*` | 2026-05-23 | 20 ozellik; frozen split Adim10 kopyasi; ana 18f pipeline degismez |
 
 ## A Serisi — Paralel Deneyler (Ana 9 Fazdan Bagimsiz)
 
@@ -72,7 +71,7 @@ Proje aim'i (5 madde) baz alinarak su bilesenler kapsam disinda tutuldu:
 - **Cikarilan fazlar**:
   - GA/PSO optimizasyon (eski Faz 9)
   - Kalibrasyon + DCA + PR-CI + stabilite (eski Faz 10)
-- **Cikarilan deneyler**: LightGBM, CatBoost, Stacking, SMOTE
+- **Cikarilan deneyler (ana plan)**: LightGBM, CatBoost, Stacking, SMOTE (ana Faz 4’te yoktur; paralel olarak **Adim10** ile `imblearn SMOTETomek` denebilir)
 - **Cikarilan**: GridSearchCV genel kullanimi (sadece XGBoost icin minimal grid kalir)
 - **Birlestirilen**: Eski Faz 1 + Faz 2 → yeni Faz 1
 - **Veri seti**: PhysioNet 2019 (sadece)
@@ -210,4 +209,4 @@ Backend `/predict/window` artik 4 DL modeli dondurur. Lead-time: ML 23-34h medya
 | 2026-05-10 | - | Faz 8 tamamlandi | 7 yeni endpoint (toplam 13); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG docs/thesis/; THESIS_DOCUMENT.md 9 bolum |
 | 2026-05-13 | - | A Serisi paralel deney plani | faz_A1–faz_A5_detay.md + tracker tablosu; adim_A1–A5 klasor standardi |
 | 2026-05-13 | - | A Serisi taslaklari `phases/parallel_future/` altina tasindi | Henuz uygulanmayacak planlama; tracker/README/AGENTS linkleri guncellendi |
-| 2026-05-19 | - | Faz 9 tamamlandi | Teslim paketi: adim_9_2026-05-19; sunum Reveal.js; THESIS Ek D |
+| 2026-05-23 | - | **Adim10** (v2 preprocessing + SMOTETomek ML) | Ana 18f/split degismez; [`adim_10_2026-05-23/rapor.md`](adim_10_2026-05-23/rapor.md); `imbalanced-learn` `backend/requirements.txt` |

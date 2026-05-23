@@ -94,3 +94,13 @@ pencere sadece sepsis baslangicina yakin satirlari pozitif isaretliyor.
 - **Sekil 4.1** (pipeline_flow.png): preprocessing akis semasi.
 - **Sekil 4.2–4.4** (dist_before_after): normalizasyon etkisi grafikleri.
 - **Sekil 4.5** (train_val_test_split): veri bolme + sepsis dengesi grafigi.
+
+---
+
+## Takip Notu — Adim 10 ile genisletme (2026-05-23)
+
+Ana pipeline (`run_preprocessing.py`) ve canonical cikti (`processed_setAB.csv`, `feature_stats.json`, frozen `adim_3/ciktilar/splits.json`) **degismez**. Literatur paraleli deneyler icin **`adim_10_2026-05-23/kod/enhance_preprocessing.py`** tam kohort ile calistirildiginda uretilen **v2** dosyalari yan iz olarak kalir (`processed_setAB_v2.csv`, **20 ozellik** = klasik 18 + olcum yogunlugu + train-ustunde fit `IterativeImputer`; acilis notu icin Zhao et al. yaklasimiyla karsilanir).
+
+Detayli metod ve SMOTE ekseni: [`adim_10_2026-05-23/rapor.md`](../adim_10_2026-05-23/rapor.md).
+
+`make_figures()`: Python 3.14 ortamında `Axes.hist` ve bazi kombinasyonlarda `np.histogram` ic yolundan da yayin hatası goruldugu icin dagilim **``searchsorted`` + ``bincount`` ile es-genislik bin sayımı**, sonra **`bar`** ile çizilir (aynı dort PNG).
