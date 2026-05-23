@@ -1,0 +1,119 @@
+{
+  "config": {
+    "max_train_patients": 0,
+    "xgb_trials": 3,
+    "seed": 42
+  },
+  "references": {
+    "early_detection": {
+      "xgboost": {
+        "auroc": 0.9583,
+        "auprc": 0.6508,
+        "source": "metadata v3 val"
+      },
+      "random_forest": {
+        "auroc": 0.9723,
+        "auprc": 0.6073,
+        "source": "metadata v3 val"
+      }
+    },
+    "ours_h6": {
+      "xgboost": {
+        "auroc": 0.826,
+        "auprc": 0.177,
+        "source": "Faz 4.6 test"
+      },
+      "random_forest": {
+        "auroc": 0.815,
+        "auprc": 0.155,
+        "source": "Faz 4.6 test"
+      }
+    }
+  },
+  "results": [
+    {
+      "scenario": {
+        "id": "S0_ours_h6",
+        "description": "Bizim protokol: h=6, 18 feature, SMOTE yok, hasta split",
+        "label_col": "HorizonLabel",
+        "feature_mode": "ours18",
+        "smote_strategy": null,
+        "split_mode": "patient_frozen",
+        "include_patient_id": false,
+        "use_their_preprocess": false,
+        "optuna_row_cv": false,
+        "threshold": 0.5
+      },
+      "n_features": 18,
+      "n_train_rows": 1083597,
+      "n_val_rows": 235817,
+      "n_test_rows": 232788,
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "n_estimators": 200,
+        "scale_pos_weight": 35.889664328998435,
+        "eval_metric": "logloss",
+        "verbosity": 0,
+        "random_state": 42
+      },
+      "val": {
+        "auroc": 0.8099536796172714,
+        "auprc": 0.12894662887256683,
+        "f1": 0.156817605400238,
+        "pos_rate": 0.02679620213979484,
+        "n_samples": 235817
+      },
+      "test": {
+        "auroc": 0.8212575820661373,
+        "auprc": 0.17325541797414776,
+        "f1": 0.1623903230219061,
+        "pos_rate": 0.02707184219117824,
+        "n_samples": 232788
+      },
+      "elapsed_sec": 6.9
+    },
+    {
+      "scenario": {
+        "id": "S6_row_split_leak",
+        "description": "Satir-bazli split (hasta sizintisi), h=6",
+        "label_col": "HorizonLabel",
+        "feature_mode": "ours18",
+        "smote_strategy": null,
+        "split_mode": "row_random",
+        "include_patient_id": false,
+        "use_their_preprocess": false,
+        "optuna_row_cv": false,
+        "threshold": 0.5
+      },
+      "n_features": 18,
+      "n_train_rows": 1086541,
+      "n_val_rows": 232830,
+      "n_test_rows": 232831,
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "n_estimators": 200,
+        "scale_pos_weight": 35.96220574227786,
+        "eval_metric": "logloss",
+        "verbosity": 0,
+        "random_state": 42
+      },
+      "val": {
+        "auroc": 0.8457074783911543,
+        "auprc": 0.19229554242444236,
+        "f1": 0.17275518035303147,
+        "pos_rate": 0.02705407378774213,
+        "n_samples": 232830
+      },
+      "test": {
+        "auroc": 0.8466079844848313,
+        "auprc": 0.1932516509800329,
+        "f1": 0.17267483087065677,
+        "pos_rate": 0.02705825255228041,
+        "n_samples": 232831
+      },
+      "elapsed_sec": 11.3
+    }
+  ]
+}

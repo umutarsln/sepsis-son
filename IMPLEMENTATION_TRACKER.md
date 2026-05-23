@@ -9,7 +9,7 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
   2. Tez/rapor dokumantasyonu
   3. Grafik/diagram uretimi
 - Her faz sonunda su cikti zorunludur:
-  - `adim_X_YYYY-MM-DD/kod/`
+  - `adim_X_YYYY-MM-DD/kod/` (veya paralel deneyler icin `adim_AX_YYYY-MM-DD/kod/`)
   - `adim_X_YYYY-MM-DD/rapor.md`
   - `adim_X_YYYY-MM-DD/grafik_diagramlar/`
   - `adim_X_YYYY-MM-DD/ciktilar/` (varsa: JSON/CSV ham sonuclar)
@@ -37,12 +37,30 @@ Bu dokuman, [`../PLAN_Genel.md`](../PLAN_Genel.md) baz alinarak implementasyon a
 | 3 | Preprocessing | DONE | `adim_3_2026-05-07` | [faz_03](phases/faz_03_detay.md) | yok | 2026-05-07 | train=28234 val=6051 test=6051; 18 feature; HorizonPos=%2.71; 94535 window (W=24,s=6); splits.json frozen |
 | 4 | Baseline ML (5 model: LR/RF/XGB/GB/NB) | DONE | `adim_4_2026-05-07` | [faz_04](phases/faz_04_detay.md) | /predict/snapshot | 2026-05-07 | XGB best AUROC=0.822; GB AUROC=0.822; RF Brier=0.024 (iyi kal.); medyan lead=29-34h; 8 PNG; 5 pkl backend'e baglandi |
 | 4.5 | Mevcut Tespit (h=0) + Horizon Karsilastirmasi | DONE | `adim_4_5_2026-05-07` | [faz_04_5](phases/faz_04_5_detay.md) | yok | 2026-05-08 | XGB h=0 AUROC=0.828 vs h=6=0.822; SMOTE+Optuna etki sinirli (hasta split); 6 PNG + enhanced JSON |
+| 4.6 | h=6 Optuna Iyilestirmesi (early-detection uyarlamasi) | DONE | `adim_4_6_2026-05-20` | — | /predict/snapshot | 2026-05-20 | XGB AUROC 0.822→0.826; RF 0.798→0.815; SMOTE yok; backend pkl guncellendi; RF 883MB→5.6MB |
+| 4.7 | Tahmin ufku genisletmesi (h=0 backend + h=24 ML) | DONE | `adim_4_7_2026-05-23` | — | /predict/snapshot/current, /horizon/24 | 2026-05-23 | h=0→current_*.pkl; h=24 XGB AUROC=0.819 AUPRC=0.275; 3-ufuk karsilastirma tablosu+PNG |
 | 5 | DL (LSTM/GRU/BiGRU) + Window Inference | DONE | `adim_5_2026-05-08` | [faz_05](phases/faz_05_detay.md) | /predict/window | 2026-05-09 | 3 tier tamam; GRU thorough AUROC=0.841; LSTM peak standard=0.836; 8 PNG×3 tier; .pt+thresholds thorough |
 | 6 | Transformer + Karsilastirma + Lead-time | DONE | `adim_6_2026-05-09` | [faz_06](phases/faz_06_detay.md) | /predict/window (4 model) | 2026-05-09 | Transformer quick AUROC=0.813 AUPRC=0.263 Sens=0.683; 9 model CSV; 4+2 PNG; transformer.pt+threshold backend |
 | 7 | Explainability + Canli SHAP Top-5 | DONE | `adim_7_2026-05-09` | [faz_07](phases/faz_07_detay.md) | /predict/snapshot/explain + 2 GET artifact | 2026-05-09 | XGB SHAP top1=ICULOS(0.557); RF n=500; LR Independent masker; BiGRU/Transformer attention sum≈1; LIME TP/FP/FN; 4 PNG+2 attn PNG+3 HTML; whitelist 404 koruması |
 | 7.5 | Gelistirme Deneyleri (Esik+Feature+Slope+Ensemble) | DONE | `adim_7_5_2026-05-10` | — | yok | 2026-05-10 | K1: F1-max +0.089 F1 (CI ortusmuyor, anlamli) / K2: 21f minimal etki (setB join %50 eksik) / K3: AUROC+0.002 slope / K4: weighted AUROC=0.842 AUPRC=0.287; rank-based AUPRC=0.294 |
 | 8 | Kod Finalizasyonu + Tez Derleme | DONE | `adim_8_2026-05-10` | [faz_08](phases/faz_08_detay.md) | Swagger + e2e | 2026-05-10 | 13 endpoint (7 yeni); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG; THESIS_DOCUMENT.md 9 bolum |
-| 9 | Teslim + Sunum | TODO | `adim_9_YYYY-MM-DD` | [faz_09](phases/faz_09_detay.md) | smoke checklist | - | - |
+| 9 | Teslim + Sunum | DONE | `adim_9_2026-05-19` | [faz_09](phases/faz_09_detay.md) | smoke checklist | 2026-05-19 | sunum.html + 8 PNG + executive_summary + smoke checklist; demo_akis mermaid |
+
+---
+
+## A Serisi — Paralel Deneyler (Ana 9 Fazdan Bagimsiz)
+
+Bu satirlar **literatur / iyilestirme yan deneyleri** icindir (detay dokumanlari su an [`phases/parallel_future/`](phases/parallel_future/) altinda — henuz uygulanmadi). Ana frozen split (`splits.json`) korunur; her deney `phases/parallel_future/faz_A*_detay.md` ile planlanir; cikti klasoru `adim_A*_YYYY-MM-DD/`. **Backend** ve **Frontend** sutunlari yalnizca ilgili faz dokumanindaki **kosullu entegrasyon** kriterleri saglanirsa guncellenir.
+
+| ID | Baslik | Durum | Cikti Klasoru | Detay | Backend (kosullu) | Frontend (kosullu) | Son Guncelleme | Kazanim Esigi (ozet) |
+|---|---|---|---|---|---|---|---|---|
+| A1 | Ozellik muhendisligi genisletme (18f → 24–32f) | TODO | `adim_A1_YYYY-MM-DD` | [faz_A1](phases/parallel_future/faz_A1_detay.md) | `GET /models/descriptors` + `POST /predict/snapshot?version=extended` | Simulator toggle "Genisletilmis ozellikler" | - | Test AUROC > baseline +0.003 |
+| A2 | ML kalibrasyon (isotonic/sigmoid) | TODO | `adim_A2_YYYY-MM-DD` | [faz_A2](phases/parallel_future/faz_A2_detay.md) | `calibrated_probability` alani + kalibre `.pkl` | Simulator ham vs kalibre risk notu | - | XGB Brier >%10 iyilesme veya ECE < 0.05 |
+| A3 | Set-B dis dogrulama (SetA egit/SetB test) | TODO | `adim_A3_YYYY-MM-DD` | [faz_A3](phases/parallel_future/faz_A3_detay.md) | Yok (opsiyonel statik JSON artifact) | Opsiyonel `/dogrulama` veya aciklanabilirlik tablosu | - | Raporlama (esik yok) |
+| A4 | Transformer standard/thorough egitim | TODO | `adim_A4_YYYY-MM-DD` | [faz_A4](phases/parallel_future/faz_A4_detay.md) | `transformer.pt` + `window_thresholds.json` | Opsiyonel "Transformer v2" badge | - | Test AUROC > 0.825 |
+| A5 | DL focal loss (GRU) | TODO | `adim_A5_YYYY-MM-DD` | [faz_A5](phases/parallel_future/faz_A5_detay.md) | `gru.pt` + `window_thresholds.json` | Opsiyonel "GRU focal" badge | - | Test AUPRC > baseline +0.010 |
+
+**Not:** `adim_A*` klasor adlari mevcut **adim_9** (Teslim) ile cakismaz.
 
 ---
 
@@ -112,7 +130,7 @@ Proje aim'i (5 madde) baz alinarak su bilesenler kapsam disinda tutuldu:
 | 4.5.1 Implementasyon | DONE | SepsisLabel hedefli 5 model; XGB Faz 4 best params; backend pkl yok |
 | 4.5.2 Tez dokumantasyonu | DONE | rapor.md dolu; h=0 vs h=6 karsilastirma tablosu + metodoloji analizi |
 | 4.5.3 Grafik/diagram | DONE | 6 PNG + SMOTE+Optuna (technique_impact); horizon_comparison 3-yonlu |
-| 4.5.4 Backend entegrasyon | DONE | Yok (sadece akademik karsilastirma) |
+| 4.5.4 Backend entegrasyon | DONE | Faz 4.7'de `current_*.pkl` + `/predict/snapshot/current` |
 | 4.5.5 Faz ciktilari dogrulama | DONE | metrics_5_models_h0.json mevcut; XGB AUROC=0.828 |
 
 **Ana bulgu**: h=0 vs h=6 AUROC farki ±0.006 — minimal. Asil fark metodoloji:
@@ -171,11 +189,11 @@ Backend `/predict/window` artik 4 DL modeli dondurur. Lead-time: ML 23-34h medya
 
 | Madde | Durum | Aciklama |
 |---|---|---|
-| 9.1 Implementasyon | TODO | Sunum (15-20 slayt), executive summary, demo senaryosu |
-| 9.2 Tez dokumantasyonu | TODO | Bolum 9 (Sonuc) finalize |
-| 9.3 Grafik/diagram | TODO | Sunum icin 8 sade grafik + demo akis diagrami |
-| 9.4 Backend entegrasyon | TODO | `backend_smoke_checklist.md` (env + uvicorn + frontend) |
-| 9.5 Faz ciktilari dogrulama | TODO | + `sunum.pptx`/`.html`, `executive_summary.md` |
+| 9.1 Implementasyon | DONE | `ciktilar/sunum.html` (Reveal.js, 15 slayt), `executive_summary.md`, demo akisi raporda |
+| 9.2 Tez dokumantasyonu | DONE | Ek D (teslim paketi); Bolum 9 mevcut |
+| 9.3 Grafik/diagram | DONE | `grafik_diagramlar/sunum_ana_grafikler/` 8 PNG + `demo_akis_diagrami.png` |
+| 9.4 Backend entegrasyon | DONE | `ciktilar/backend_smoke_checklist.md`; `kod/run_demo_backend.sh` |
+| 9.5 Faz ciktilari dogrulama | DONE | `rapor.md`, `lime_ornek_tp.html` (kopya); demo oncesi E2E tekrar kosulmali |
 
 ---
 
@@ -189,3 +207,6 @@ Backend `/predict/window` artik 4 DL modeli dondurur. Lead-time: ML 23-34h medya
 | 2026-05-07 | - | Backend kapsami genisletildi | Faz 5: `/predict/window`, Faz 7: `shap_top5` (frontend demo icin) |
 | 2026-05-10 | - | Faz 7.5 eklendi | Esik analizi (bootstrap CI+klinik maliyet), 21f/24f feature, isotonic ensemble — 5 script, 6 PNG, ozet CSV |
 | 2026-05-10 | - | Faz 8 tamamlandi | 7 yeni endpoint (toplam 13); Swagger openapi_tags+json_schema_extra; 28 pytest PASS; lint OK; 70 PNG docs/thesis/; THESIS_DOCUMENT.md 9 bolum |
+| 2026-05-13 | - | A Serisi paralel deney plani | faz_A1–faz_A5_detay.md + tracker tablosu; adim_A1–A5 klasor standardi |
+| 2026-05-13 | - | A Serisi taslaklari `phases/parallel_future/` altina tasindi | Henuz uygulanmayacak planlama; tracker/README/AGENTS linkleri guncellendi |
+| 2026-05-19 | - | Faz 9 tamamlandi | Teslim paketi: adim_9_2026-05-19; sunum Reveal.js; THESIS Ek D |

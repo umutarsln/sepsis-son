@@ -9,7 +9,7 @@ PhysioNet 2019 ICU veri seti uzerinde sepsis erken tahmin sistemi: 9 fazlik bir 
 Detayli planlar:
 - [`PLAN_Genel.md`](PLAN_Genel.md) — 9-faz yol haritasi
 - [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md) — faz bazli takip
-- [`phases/`](phases/) — her faz icin teknik detay dokumani
+- [`phases/`](phases/) — ana fazlar `faz_01`–`faz_09`; gelecekteki paralel deney taslaklari [`phases/parallel_future/`](phases/parallel_future/) (`faz_A1`–`faz_A5`), uygulama baslayinca cikti `adim_A*_YYYY-MM-DD/`
 
 ## Iletisim Dili
 
@@ -27,7 +27,7 @@ Detayli planlar:
   - Transformer: Temporal Transformer
 - **Kapsam disi**: GA/PSO optimizasyon, Kalibrasyon (DCA/PR-CI/stabilite), LightGBM, CatBoost, Stacking, SMOTE.
 - **GridSearchCV**: yalniz XGBoost icin minimal grid (3×2=6 kombinasyon).
-- **Horizon**: Ana horizon h=6 saat. Faz 3'te h=24 ve h=0 (hasta duzeyi) da uretildi — yalniz karsilastirma/rapor amacli. **Window**: 24. **Stride**: 6. **Feature sayisi**: 18 (`feature_stats.json`'da tanimli).
+- **Horizon**: Ana production ufku **h=6 saat** (`HorizonLabel`, backend `snapshot_*.pkl`). **h=0** (anlik `SepsisLabel`, Faz 4.5/4.7, backend `current_*.pkl`) ve **h=24** (Faz 4.7, `processed_setAB_h24.csv`, backend `horizon24_*.pkl`) karsilastirma icin egitildi. **Window**: 24. **Stride**: 6. **Feature sayisi**: 18 (`feature_stats.json`'da tanimli).
 
 ## Kaynak Kod ve Varlik Politikasi
 

@@ -1,6 +1,6 @@
 # Sepsis-Son Faz Detay Dokumanlari
 
-Bu klasor, [`../IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) icindeki 9 faz icin teknik detay dosyalarini icerir. Her dosya, ilgili fazin **ne yapacagini, hangi mevcut kodu kullanacagini, hangi yeni kodu/endpoint'i ekleyecegini, ne uretecegini** tek bir referans noktasinda tanimlar.
+Bu klasor, [`../IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) icindeki **9 ana faz** ile birlikte, **ileride uygulanabilecek paralel deney planlari** icin [`parallel_future/`](parallel_future/) alt klasorunu referans alir. Her dosya, ilgili fazin **ne yapacagini, hangi mevcut kodu kullanacagini, hangi yeni kodu/endpoint'i ekleyecegini, ne uretecegini** tek bir referans noktasinda tanimlar.
 
 ## Klasor Icerigi
 
@@ -15,6 +15,20 @@ Bu klasor, [`../IMPLEMENTATION_TRACKER.md`](../IMPLEMENTATION_TRACKER.md) icinde
 | [`faz_07_detay.md`](faz_07_detay.md) | 7 | Explainability + Canli SHAP |
 | [`faz_08_detay.md`](faz_08_detay.md) | 8 | Kod Finalizasyon + Tez Derleme |
 | [`faz_09_detay.md`](faz_09_detay.md) | 9 | Teslim + Sunum |
+
+### A Serisi — Paralel deneyler (ileride uygulanacak planlar)
+
+Detay dosyalari [`parallel_future/`](parallel_future/) alt klasorunde tutulur; henuz implementasyon kapsaminda degildir. Ozet: [`parallel_future/README.md`](parallel_future/README.md).
+
+| Dosya | ID | Konu |
+|---|---|---|
+| [`parallel_future/faz_A1_detay.md`](parallel_future/faz_A1_detay.md) | A1 | Ozellik muhendisligi genisletme (18f → 24–32f) |
+| [`parallel_future/faz_A2_detay.md`](parallel_future/faz_A2_detay.md) | A2 | ML kalibrasyon |
+| [`parallel_future/faz_A3_detay.md`](parallel_future/faz_A3_detay.md) | A3 | Set-B dis dogrulama |
+| [`parallel_future/faz_A4_detay.md`](parallel_future/faz_A4_detay.md) | A4 | Transformer standard/thorough |
+| [`parallel_future/faz_A5_detay.md`](parallel_future/faz_A5_detay.md) | A5 | DL focal loss (GRU) |
+
+Cikti klasoru (uygulama baslayinca): `adim_A1_YYYY-MM-DD` … `adim_A5_YYYY-MM-DD` (Faz 9 `adim_9_*` ile karismaz).
 
 ## Standart Detay Dosyasi Iskeleti (9 Bolum)
 
@@ -32,7 +46,7 @@ Her `faz_XX_detay.md` su sabit yapiyi izler:
 
 ## Faz Cikti Klasor Standardi
 
-Her faz calistirildiginda asagidaki yapida bir klasor uretilir:
+Her faz calistirildiginda asagidaki yapida bir klasor uretilir (`adim_X` yerine paralel deneyler icin `adim_A1` … `adim_A5`):
 
 ```text
 sepsis-son/adim_X_YYYY-MM-DD/
