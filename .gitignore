@@ -3,5 +3,8 @@ data/
 __pycache__/
 *.py[cod]
 
+# Ayri git reposu: sepsis-back (backend/ klasoru icinde)
+backend/
+
 papers/
 .DS_Store
