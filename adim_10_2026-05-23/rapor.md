@@ -53,7 +53,8 @@ python adim_10_2026-05-23/kod/train_smote_models.py \
   --feature-stats adim_10_2026-05-23/ciktilar/feature_stats_v2.json \
   --out-dir adim_10_2026-05-23/ciktilar \
   --fig-dir adim_10_2026-05-23/grafik_diagramlar \
-  --models-dir backend/artifacts/models
+  --models-dir backend/artifacts/models \
+  --max-train-rows-before-smote 400000   # OPSIYonel: RAM/137 icin stratified SMOTE onc cap
 ```
 
 **Uyari:** Küçük `n_patients` veya küçük kesişim (split-ID vs yüklenen dosyalar) ile elde edilen metrikler **istatistiksel olarak güvenilir değildir**; tablo/report icin tam 40336 kohort gereklidir.
@@ -82,6 +83,7 @@ python adim_10_2026-05-23/kod/train_smote_models.py \
 1. **IterativeImputer import:** Bazı sklearn sürümlerinde önce `from sklearn.experimental import enable_iterative_imputer` gerekir; `enhance_preprocessing.py` bu bağımlılığı dosya başında yükler (`# noqa: F401`).
 2. **`ConvergenceWarning`:** İterasyon sınırı (8); tam kohort için `max_iter` artırılabilir.
 3. **SMOTE zaman serisi riski:** Saat sırasını bozacak bloklar yoktur (satır-bağımsız sampling); yine de biyolojik tutarsız sentetik örnek riski için Faz 4 ağırlıklı yaklaşımı referans kabul etmek daha güvenli olabilir.
+4. **RAM / `exit_code=137` (SIGKILL):** Tam train × SMOTE matrisleri büyük; işletim sistemi süreci öldürürse **`--max-train-rows-before-smote 400000`** (veya daha düşük) ile SMOTE öncesi train’i strata koruyarak küçült; metrikleri “alt-örnek + SMOTE” deneyi diye raporla.
 
 ## Sinirliklar ve gelecek
 

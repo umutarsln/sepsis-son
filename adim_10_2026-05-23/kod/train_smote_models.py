@@ -16,7 +16,7 @@ import os
 import pickle
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -33,6 +33,7 @@ from sklearn.metrics import (
     roc_auc_score,
     roc_curve,
 )
+from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.naive_bayes import GaussianNB
 from xgboost import XGBClassifier
 
@@ -74,6 +75,7 @@ def load_data_resampled(
     splits_path: str,
     feature_stats_path: str,
     random_state: int = 42,
+    max_train_rows_before_smote: Optional[int] = None,
 ) -> tuple[
     np.ndarray,
     np.ndarray,
@@ -84,9 +86,19 @@ def load_data_resampled(
     list[str],
     pd.DataFrame,
 ]:
-    """v2 CSV yuklenir; train SMOTETomek ile dengelenir."""
+    """v2 CSV yuklenir; istege bagli train satir ust sınırı sonra SMOTETomek ile dengelenir.
 
+    Args:
+        csv_path: Birlesik v2 işlenmis CSV dosyası.
+        splits_path: Frozen hasta listelerinin JSON dosyası.
+        feature_stats_path: `feature_stats_v2.json`.
+        random_state: Ornekleme ve SMOTE tekrarı.
+        max_train_rows_before_smote: Verilirse StratifiedShuffleSplit ile train satirlari SMOTE onc bu sayiya indirilir.
+    """
+
+    log.info("CSV okunuyor: %s", csv_path)
     df = pd.read_csv(csv_path)
+    log.info("Ham satir=%d sutun=%d", len(df), df.shape[1])
     splits = json.loads(Path(splits_path).read_text(encoding="utf-8"))
     feature_stats = json.loads(Path(feature_stats_path).read_text(encoding="utf-8"))
     feature_order: list[str] = feature_stats["feature_order"]
@@ -105,6 +117,26 @@ def load_data_resampled(
 
     label_col = "HorizonLabel"
 
+    if (
+        max_train_rows_before_smote is not None
+        and len(df_train) > max_train_rows_before_smote
+    ):
+        sss = StratifiedShuffleSplit(
+            n_splits=1,
+            train_size=max_train_rows_before_smote,
+            random_state=random_state,
+        )
+        ix_sub, _ = next(
+            sss.split(
+                np.zeros(len(df_train)), df_train[label_col].values.astype(np.int64)
+            )
+        )
+        df_train = df_train.iloc[ix_sub].copy().reset_index(drop=True)
+        log.warning(
+            "OOM riskini azaltmak icin SMOTE onc train stratified alt-orneklem: %d satir.",
+            len(df_train),
+        )
+
     X_train = df_train[feature_order].values.astype(np.float32)
     y_train = df_train[label_col].values.astype(int)
     X_val = df_val[feature_order].values.astype(np.float32)
@@ -112,6 +144,7 @@ def load_data_resampled(
     X_test = df_test[feature_order].values.astype(np.float32)
     y_test = df_test[label_col].values.astype(int)
 
+    log.info("SMOTETomek fit_resample basliyor...")
     smo = SMOTETomek(random_state=random_state)
     X_tr_res, y_tr_res = smo.fit_resample(X_train, y_train)
 
@@ -222,8 +255,20 @@ def main(
     out_dir: str,
     fig_dir: str,
     models_dir: str,
+    max_train_rows_before_smote: Optional[int] = None,
 ) -> dict:
-    """5 modeli SMOTETomek ile egitir."""
+    """5 modeli SMOTETomek ile egitir.
+
+    Args:
+        csv: processed_setAB_v2 yolu.
+        splits: Frozen splits JSON yolu.
+        feature_stats: feature_stats_v2.json yolu.
+        out_dir: Metrik/hedef klasorleri.
+        fig_dir: ROC/metrik grafikleri.
+        models_dir: snapshot_smote_*.pkl dizini.
+        max_train_rows_before_smote: SMOTE oncesi train'i stratified kisarak RAM/OOM azaltilir;
+            None ise tum train kullanilir.
+    """
 
     od = Path(out_dir)
     fd = Path(fig_dir)
@@ -233,7 +278,10 @@ def main(
     md.mkdir(parents=True, exist_ok=True)
 
     X_train, y_train, X_val, y_val, X_test, y_test, feature_order, _ = load_data_resampled(
-        csv, splits, feature_stats,
+        csv,
+        splits,
+        feature_stats,
+        max_train_rows_before_smote=max_train_rows_before_smote,
     )
 
     neg_pos = float((y_train == 0).sum()) / float(max(1, (y_train == 1).sum()))
@@ -339,6 +387,12 @@ if __name__ == "__main__":
         "--models-dir",
         default=str(Path(__file__).resolve().parents[2] / "backend" / "artifacts" / "models"),
     )
+    ap.add_argument(
+        "--max-train-rows-before-smote",
+        type=int,
+        default=None,
+        help="Tam train satirinden once stratified alt-ornek (RAM tasarrufu); None=tum train.",
+    )
     a = ap.parse_args()
     res = main(
         csv=a.csv,
@@ -347,6 +401,7 @@ if __name__ == "__main__":
         out_dir=a.out_dir,
         fig_dir=a.fig_dir,
         models_dir=a.models_dir,
+        max_train_rows_before_smote=a.max_train_rows_before_smote,
     )
     print(json.dumps(res, indent=2))
 
