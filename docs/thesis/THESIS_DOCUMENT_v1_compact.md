@@ -16,7 +16,7 @@
 
 ## 2026
 
-> **Document version:** `THESIS_DOCUMENT_v1_compact.md` — compact edition of `THESIS_DOCUMENT_v1.md` with **20 figures** and **10 numbered tables**. Removed items are summarized in prose or listed in Appendix E. Metrics, paths, and technical content are unchanged.
+> **Document version:** `THESIS_DOCUMENT_v1_compact.md` — compact edition of `THESIS_DOCUMENT_v1.md` with **24 figures** and **10 numbered tables**. Removed items are summarized in prose or listed in Appendix E. Metrics, paths, and technical content are unchanged.
 
 ---
 
@@ -103,7 +103,11 @@ On a fixed test set (patients never seen during training), the best deep model (
 | Figure | Title | Section |
 |--------|-------|---------|
 | Figure 4.1 | Overall system architecture | §4.2.1 |
-| Figure 4.2 | Project workflow | §4.2.3 |
+| Figure 4.2 | Project workflow (phase timeline) | §4.2.3 |
+| Figure 4.3 | Use case diagram | §4.2.2 |
+| Figure 4.4 | End-to-end data flow pipeline | §4.2.3 |
+| Figure 4.5 | Project sequence (data → ML → DL → evaluation) | §4.2.3 |
+| Figure 4.6 | Demo UI prediction and explanation sequence | §4.2.4 |
 | Figure 5.1 | Missing values in raw data | §5.1.2 |
 | Figure 5.2 | HorizonLabel / class imbalance | §5.1.2 |
 | Figure 5.3 | Patient-level train/val/test split | §5.1.4 |
@@ -123,7 +127,7 @@ On a fixed test set (patients never seen during training), the best deep model (
 | Figure 6.13 | Threshold choice in light of clinical cost | §6.7 |
 | Figure 6.14 | Summary of advanced analyses | §6.7 |
 
-*Compact edition: 20 figures. Additional plots are catalogued in [Appendix E](#e-extra-figure-catalog). Full figure set: `THESIS_DOCUMENT_v1.md`.*
+*Compact edition: 24 figures. Additional plots are catalogued in [Appendix E](#e-extra-figure-catalog). Full figure set: `THESIS_DOCUMENT_v1.md`.*
 ---
 
 ## LIST OF TABLES
@@ -206,6 +210,18 @@ On a fixed test set (patients never seen during training), the best deep model (
 
 | Term | Simple meaning |
 |------|----------------|
+| *Project phases (`adim_*` folders)* | |
+| **Phase 1** | Planning, literature, architecture, setup |
+| **Phase 2** | Raw-data EDA (missingness, labels, vitals/labs) |
+| **Phase 3** | Preprocessing, h=6 labels, frozen split, 24h windows |
+| **Phase 4** | Five snapshot ML models (h=6) |
+| **Phase 4.5** | Instant sepsis (h=0) vs early warning |
+| **Phase 4.6** | Optuna tuning; main ML results |
+| **Phase 5** | LSTM, GRU, BiGRU+Attention (24h windows) |
+| **Phase 6** | Transformer + 9-model comparison |
+| **Phase 7** | SHAP, LIME, attention maps |
+| **Phase 8** | Tests, API docs, thesis build |
+| **Phase 9** | Defense slides and demo delivery |
 | **Horizon (h=6)** | “Will sepsis start in the next 6 hours?” |
 | **Snapshot model** | Uses one hour of patient data |
 | **Window model** | Uses the last 24 hours of patient data |
@@ -310,9 +326,9 @@ The reference sepsis-early-detection study focuses on instantaneous sepsis (Seps
 
 **What we excluded on purpose:** SMOTEENN 1:1 (can inflate metrics on patient splits); instantaneous detection task definition; `Patient_ID` / `Hour` as features; row-wise cross-validation.
 
-**Note (parallel path):** The main workflow utilizes `scale_pos_weight` / `class_weight`, not SMOTE. A separate experiment (`adim_10_2026-05-23/rapor.md`) explored SMOTETomek + v2 preprocessing to evaluate sensitivity; it was not the main protocol. Canonical gains came from Optuna and the frozen split.
+**Note (parallel path):** The main workflow utilizes `scale_pos_weight` / `class_weight`, not SMOTE. A separate parallel branch explored SMOTETomek combined with an expanded v2 feature set to evaluate sensitivity; it was not the main protocol. Canonical gains came from Optuna and the frozen split.
 
-On the h=6 protocol, Optuna boosted test AUROC from 0.822 to 0.826 for XGBoost and from 0.798 to 0.815 for Random Forest (`adim_4_6_2026-05-20/rapor.md`). The remaining AUROC differential (roughly 0.13) versus sepsis-early-detection is primarily attributable to the task definition and features, an acceptable trade-off in early-warning settings.
+On the h=6 protocol, Optuna boosted test AUROC from 0.822 to 0.826 for XGBoost and from 0.798 to 0.815 for Random Forest. The remaining AUROC differential (roughly 0.13) versus sepsis-early-detection is primarily attributable to the task definition and features, an acceptable trade-off in early-warning settings.
 
 ---
 
@@ -432,7 +448,7 @@ NFR-1 and NFR-2 safeguard scientific integrity: data from neither the validation
 
 ### 4.2 Design
 
-The design consists of a straightforward data pipeline: hourly time-series data is ingested and preprocessed into a unified format; two parallel pipelines then train models and generate predictions; finally, a unified interface serves those predictions and associated explanation data. Figures 4.1 and 4.2 illustrate the system in broad strokes; the system architecture, data flow diagram, runtime interaction diagram, and component diagram further break down the architecture to describe data movement across stages, component-level interconnections, and the major software elements involved.
+The design consists of a straightforward data pipeline: hourly time-series data is ingested and preprocessed into a unified format; two parallel pipelines then train models and generate predictions; finally, a unified interface serves those predictions and associated explanation data. Figures 4.1–4.6 illustrate architecture, stakeholders, data movement, the offline project pipeline, and a typical demo interaction.
 
 #### 4.2.1 System Architecture
 
@@ -455,133 +471,47 @@ There are four primary user types who interact with our application at different
 
 The demo is focused primarily on the first role: it demonstrates a risk score and a brief explanation within a clinical workflow. The other roles are reflected in the development and assessment work described in Chapters 5–6.
 
+#### Figure 4.3. Use case diagram
+
+![Figure 4.3. Use case diagram](figures/mermaid/fig_4_2_2_use_case_diagram.png)
+
+Figure 4.3 maps the four stakeholder roles to system capabilities: offline data preparation and model training (data engineer / model engineer), live prediction and explanation in the demo UI (demo user), and API registration plus frontend integration (system integrator).
+
 #### 4.2.3 Data Flow
 
-Figure 4.2 summarizes the project lifecycle, from initial planning through to delivery of the demo. The mermaid diagram that follows traces the same sequence, but from a data-engineering perspective: each phase depends on the outputs produced by the preceding phase, and both ML and DL pipelines draw upon an identical feature set that has already been cleansed.
+Figure 4.2 summarizes the project lifecycle from planning through demo delivery. Figures 4.4 and 4.5 complement it: Figure 4.4 shows the runtime path from raw hourly observations to the demo UI; Figure 4.5 traces the offline sequence from raw data through preprocessing, parallel ML and DL training, and final evaluation.
 
-#### Figure 4.2. Project workflow
+#### Figure 4.2. Project workflow (phase timeline)
 
-![Figure 4.2. Project workflow](figures/adim_1_2026-05-07/tez_akis_semasi.png)
+![Figure 4.2. Project workflow (phase timeline)](figures/adim_1_2026-05-07/tez_akis_semasi.png)
 
-*Source: Phase 1 planning — phases of data preparation through to demo delivery.*
+#### Figure 4.4. End-to-end data flow pipeline
 
-```mermaid
-flowchart LR
-  subgraph ingest [DataIngestion]
-    Raw[RawHourlyObservations]
-  end
-  subgraph prep [Preprocessing]
-    Clean[CleanAndFill]
-    Split[PatientSplit]
-    Feat[ScaleAndEncode]
-    Win[BuildWindows]
-  end
-  subgraph train [Training]
-    MLTrain[TabularModels]
-    DLTrain[SequenceModels]
-  end
-  subgraph serve [Serving]
-    API[PredictionService]
-    XAI[ExplanationService]
-  end
-  subgraph ui [Interface]
-    Demo[DemoPanel]
-  end
-  Raw --> Clean --> Split --> Feat
-  Feat --> MLTrain
-  Feat --> Win --> DLTrain
-  MLTrain --> API
-  DLTrain --> API
-  MLTrain --> XAI
-  DLTrain --> XAI
-  API --> Demo
-  XAI --> Demo
-```
+![Figure 4.4. End-to-end data flow pipeline](figures/mermaid/fig_4_2_3_data_flow_pipeline.png)
 
 In preprocessing, we employ a shared processing path (cleaning → splitting → standardization) alongside a window-based path that is used only for sequence models. During inference, each trained model is registered exactly once within a common repository, ensuring that both snapshot and window APIs can retrieve predictions from the same collection.
 
-#### 4.2.4 Sequence Diagram
+#### Figure 4.5. Project sequence (data → ML → DL → evaluation)
 
-The sequence diagram captures a typical demo interaction. A user supplies input data through the frontend, the backend selects and loads the appropriate model, and it returns risk probabilities. If requested, an explanation is then retrieved via a second request. By isolating the prediction step from the explanation retrieval, we preserve low latency for use cases where only the score is required.
+![Figure 4.5. Project sequence (data → ML → DL → evaluation)](figures/mermaid/fig_4_2_3_project_sequence_flow.png)
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant F as DemoUI
-  participant A as PredictionService
-  participant M as ModelLayer
-  participant X as ExplanationLayer
-  U->>F: Select snapshot or preset
-  F->>A: Prediction request
-  A->>M: Compute score
-  M-->>A: Probabilities
-  A-->>F: Response body
-  F->>U: Cards and alerts
-  opt Explanation request
-    F->>A: Explain request
-    A->>X: Importance or local breakdown
-    X-->>F: Top feature contributions
-  end
-```
+#### 4.2.4 Demo UI Sequence Diagram
 
-#### 4.2.5 Class Diagram
+The sequence diagram in Figure 4.6 captures a typical demo interaction. A user supplies input data through the frontend, the backend selects and loads the appropriate model, and it returns risk probabilities. If requested, an explanation is then retrieved via a second request. By isolating the prediction step from the explanation retrieval, we preserve low latency for use cases where only the score is required.
 
-The class diagram organizes the codebase into the main logical components. A preprocessing component prepares the data in preparation for both model families. The prediction endpoint dispatches requests to either the tabular or the sequence model collection and may optionally forward calls to the explanation service. This organization closely follows the package structure outlined in Chapter 5.
+#### Figure 4.6. Demo UI prediction and explanation sequence
 
-```mermaid
-classDiagram
-  class PreprocessingModule {
-    +loadRawStream()
-    +handleMissingValues()
-    +createSplitManifest()
-    +fitScaler()
-  }
-  class TabularModelPool {
-    +train()
-    +probability(): Float
-  }
-  class SequenceModelPool {
-    +train()
-    +probability(): Float
-    +timeWeights(): Vector
-  }
-  class ExplanationService {
-    +globalImportance()
-    +localExample()
-    +timeMap()
-  }
-  class PredictionEndpoint {
-    +tabularPredict()
-    +sequencePredict()
-  }
-  PreprocessingModule --> TabularModelPool
-  PreprocessingModule --> SequenceModelPool
-  PredictionEndpoint --> TabularModelPool
-  PredictionEndpoint --> SequenceModelPool
-  PredictionEndpoint --> ExplanationService
-```
+![Figure 4.6. Demo UI prediction and explanation sequence](figures/mermaid/fig_4_2_4_demo_ui_sequence.png)
 
-#### 4.2.6 State Diagram
+#### 4.2.5 Logical Components
+
+The backend is organized into logical components that mirror the package structure outlined in Chapter 5: a preprocessing module prepares data for both model families; tabular and sequence model pools handle inference; an explanation service exposes SHAP, LIME, and attention artifacts; and prediction endpoints dispatch snapshot and window requests.
+
+#### 4.2.6 Demo State and File-Based Storage
 
 The demo UI conceptualizes each case as transitioning from a baseline monitoring state to a high-risk state once a risk score exceeds a predefined threshold; the system returns to the monitoring state following a manual reset. (This is a workflow simulation, not an operational alarm system.)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Monitoring
-  Monitoring --> HighRisk: score_above_threshold
-  HighRisk --> Monitoring: user_reset
-```
-
-No production database is used; instead, the system relies on file-based storage. All outputs—cleaned feature tables, sequence windows, model weights, and explanation artifacts—are persisted to disk within dedicated phase- and backend-specific folders. The conceptual entity-relationship sketch below illustrates the relationships among patient records, data splits, and model runs; there is no distinct database server component.
-
-```mermaid
-erDiagram
-  PATIENT ||--o{ OBSERVATION_ROW : overTime
-  SPLIT_MANIFEST ||--|{ PATIENT : trainValTestAssignment
-  PROCESSED_TABLE ||--o{ OBSERVATION_ROW : derivedFrom
-  WINDOW_TENSOR ||--|{ PATIENT : trainingSubset
-  MODEL_WEIGHT ||--|| TRAINING_RUN : underFixedSplit
-```
+No production database is used; instead, the system relies on file-based storage. All outputs—cleaned feature tables, sequence windows, model weights, and explanation artifacts—are persisted to disk. Patient records, split manifests, processed tables, window tensors, and model weights form a conceptual chain from raw cohort to registered inference artifacts.
 
 ### 4.3 Model Selection
 
@@ -621,16 +551,14 @@ The design developed in Chapter 4 was implemented in this chapter by working in 
 
 ### 5.1 Data and Preprocessing
 
-> **Source:** `adim_2_2026-05-07/`, `adim_3_2026-05-07/`
-
-The work in phase 2 investigated the raw cohort; in phase 3 the cohort was transformed to the fixed table of 18 features and the sequence tensors required for every subsequent phase. These preprocessing choices reflect §3.5 and §4.3.2.
+The exploratory analysis investigated the raw cohort; preprocessing then transformed it into the fixed table of 18 features and the sequence tensors required for every subsequent step. These choices reflect §3.5 and §4.3.2.
 
 #### 5.1.1 Data
 
 The cohort is based on hourly ICU records in the MIMIC-III database [1]. After combining set A and set B, we retained vitals, labs and stay-level demographics that are frequently used in previous sepsis prediction work and that also survived the missing-value filter.
 
 - **Source:** MIMIC-III Clinical Database — hourly ICU patient observations.
-- **Summary:** ~40,336 patients; ~1.55M raw rows; train / val / test patients **28,234 / 6,051 / 6,051** [Phase 3 report].
+- **Summary:** ~40,336 patients; ~1.55M raw rows; train / val / test patients **28,234 / 6,051 / 6,051** (frozen split, Section 5.1.4).
 - **Patient-level sepsis rate:** ~**7.27%** (stratified in exactly the same way across the three splits).
 - **HorizonLabel positive rate:** ~**2.71%** (6-hour horizon).
 
@@ -681,8 +609,6 @@ Patient-level `splits.json` was frozen for all experiments. The `windows_train.n
 
 ### 5.2 Classic Machine Learning Models
 
-> **Source:** `adim_4_2026-05-07/rapor.md`, `adim_4_6_2026-05-20/rapor.md`, `adim_4_7_2026-05-23/rapor.md`
-
 In Phase 4, we trained five snapshot classifiers on the h=6 label, used Optuna to fine-tune the best-performing models, and then registered them as endpoints in the backend snapshot service. A subsequent sub-phase expanded this set to include instant (h=0) and 24-hour (h=24) windows, allowing us to benchmark prediction horizons.
 
 #### 5.2.1 Model Training
@@ -722,9 +648,7 @@ While AUROC remains relatively stable (and dips slightly) as the horizon increas
 
 ### 5.3 Deep Learning Models
 
-> **Source:** `adim_5_2026-05-08/rapor.md`, `adim_6_2026-05-09/rapor.md`
-
-Phase 5 and 6 both use the window tensors created in Phase 3. We started off training our recurrent baselines, then in Phase 6 we started training the temporal transformer and evaluated it on the same set of test patients used for the ML models.
+Phase 5 and 6 both use the window tensors created during preprocessing. We started off training our recurrent baselines, then added the temporal transformer and evaluated it on the same held-out test patients used for the ML models.
 
 #### 5.3.1 Recurrent Models
 
@@ -750,9 +674,7 @@ Here is the quick tier as an example: `d_model=128`, 4 attention heads, 2 encode
 
 ### 5.4 Explainability
 
-> **Source:** `adim_7_2026-05-09/rapor.md`
-
-Explainability artifacts were generated during the offline Phase 7 process and then wired into the API in Phase 9. Tabular models are explained via SHAP and LIME. The sequence models generate the attention heatmap for the last 24 hours.
+Explainability artifacts were generated offline and then wired into the API during demo integration. Tabular models are explained via SHAP and LIME. The sequence models generate the attention heatmap for the last 24 hours.
 
 All SHAP (tabular), LIME (TP / FP / FN examples), and BiGRU and Transformer time attention plots have been generated. The `/predict/snapshot/explain` endpoint is currently implemented and serves SHAP top-5 for XGBoost. Artifact retrieval API is currently restricted to a whitelist of files for safe file access.
 
@@ -774,17 +696,7 @@ Automatically generated Swagger and ReDoc API documentation. `pytest` is used fo
 
 The demo application features a snapshot input, preset patients, window-based DL inference, and optional explanation views. The proxy layer also handles timeouts and retries to heavy endpoints.
 
-The demo application connects a **Next.js** browser-based frontend to a FastAPI backend through a single entry point. All long-running predictions calls are routed through a Route Handler / server proxy (`frontend/src/lib/backend-proxy.ts`). The production target backend URL is determined through the **`BACKEND_API_URL`** environment variable.
-
-```mermaid
-flowchart LR
-  Browser[BrowserDemo]
-  Next[NextJsAppRouter]
-  Proxy[ServerProxy_backendProxy]
-  Api[FastAPI_8000]
-  Reg[InferenceRegistry]
-  Browser --> Next --> Proxy --> Api --> Reg
-```
+The demo application connects a **Next.js** browser-based frontend to a FastAPI backend through a single entry point. All long-running predictions calls are routed through a Route Handler / server proxy (`frontend/src/lib/backend-proxy.ts`). The production target backend URL is determined through the **`BACKEND_API_URL`** environment variable. Runtime routing is summarized in Figure 5.12.
 
 High latency API endpoints (e.g. `/predict/snapshot`, `/predict/snapshot/explain`, `/predict/window`) are allowed a long timeout (e.g. 120 seconds) and retry on connection reset (`ECONNRESET`).
 
@@ -796,9 +708,7 @@ Demo deliverables included Reveal.js slide deck, executive summary PDF, and smok
 
 ### 5.6 Parallel Sensitivity Experiment
 
-> **Source:** `adim_10_2026-05-23/rapor.md`, `IMPLEMENTATION_TRACKER.md` (Phase 10)
-
-Phase 10 is outside of the above pipeline. Phase 10 explores alternative feature sets and alternative class balancing via SMOTE-based oversampling using the same frozen data splits, to serve as a comparison point against literature-standard pre/post-processing rather than as a replacement to Phase 4 results.
+Phase 10 is outside of the above pipeline. It explores alternative feature sets and alternative class balancing via SMOTE-based oversampling using the same frozen data splits, to serve as a comparison point against literature-standard pre/post-processing rather than as a replacement to Phase 4 results.
 
 `IterativeImputer` for filling in the missing lab values was fit exclusively on the training set and applied on the test set. A different branch (not the main pipeline) explored the use of alternative derivative features (based on Zhao et al. paper) and a 20-column `processed_setAB_v2.csv`. The patient splits (frozen data splits) are reused and copied over. A `train_smote_models.py` script is used to apply SMOTETomek only on the training set and then save the resulting artifacts to a different directory, so that they don't interfere with the results generated via the main pipeline in Phase 4.
 
@@ -832,7 +742,7 @@ python ../../adim_8_2026-05-10/kod/verify_pipeline_e2e.py
 
 ### 6.3 Machine Learning Results
 
-> **Source:** `adim_4_2026-05-07/rapor.md`, `adim_4_6_2026-05-20/rapor.md`
+Table 6.2 summarizes test-set performance for all five snapshot classifiers on the h=6 HorizonLabel under the frozen patient split.
 
 | Model | AUROC | AUPRC | Accuracy | Precision | Sens@Spec85 | F1 | Brier | Median Lead (h) |
 |-------|-------|-------|----------|-----------|-------------|-----|-------|-----------------|
@@ -916,8 +826,6 @@ Difference     +0.015   +0.113  +0.092  -1.0
 
 ### 6.6 Explainability (XAI)
 
-> **Ref:** `adim_7_2026-05-09/rapor.md`
-
 **SHAP – Overall feature ranking for XGBoost (entire test set)**
 
 | Rank | Feature | Mean \|SHAP\| | Interpretation |
@@ -932,7 +840,7 @@ Difference     +0.015   +0.113  +0.092  -1.0
 
 ![Figure 6.9. Global SHAP summary for XGBoost](figures/adim_7_2026-05-09/shap_summary_xgboost.png)
 
-**LIME:** Individual predictions for true positives, false positives, and false negatives; threshold set at **0.531** (target specificity ≥ 0.85). HTML versions of the explanations are in the folder `adim_7_2026-05-09/ciktilar/`; an overall local explanation is shown in [Figure 5.11](#figure-511-lime-local-explanation-example).
+**LIME:** Individual predictions for true positives, false positives, and false negatives; threshold set at **0.531** (target specificity ≥ 0.85). Standalone HTML exports were produced for each case type; an overall local explanation is shown in [Figure 5.11](#figure-511-lime-local-explanation-example).
 
 **Attention – BiGRU:** High attention weights appear in the most recent time steps (hours S24 through S22); summed softmax values equal approximately 1 in the notebook.
 
@@ -964,7 +872,7 @@ Note: In an earlier draft the Transformer plot had the BiGRU caption; now each a
 | **F1-max** | **0.086** | **0.265** | **[0.253, 0.277]** |
 | Youden | 0.181 | 0.248 | [0.236, 0.261] |
 
-**Feature engineering (expanded features and time slope):** AUROC improvements were modest (+0.001 … +0.002), which matches the discussion of missing data in the report.
+**Feature engineering (expanded features and time slope):** AUROC improvements were modest (+0.001 … +0.002), consistent with the high missing-data rate in the raw cohort (Section 5.1.2).
 
 **Ensemble of DL models (after isotonic calibration)**
 
@@ -1117,8 +1025,6 @@ python ../adim_8_2026-05-10/kod/verify_pipeline_e2e.py
 | `adim_9_2026-05-19/grafik_diagramlar/sunum_ana_grafikler/` | Defense figures |
 | `adim_9_2026-05-19/grafik_diagramlar/demo_akis_diagrami.png` | Demo flow diagram |
 | `adim_9_2026-05-19/kod/run_demo_backend.sh` | Safe backend startup (macOS) |
-
-Details: `adim_9_2026-05-19/rapor.md`.
 
 ### E. Extra Figure Catalog
 

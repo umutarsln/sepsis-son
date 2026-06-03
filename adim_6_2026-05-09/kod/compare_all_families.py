@@ -81,6 +81,7 @@ def load_all_metrics(
     dl_json: str,
     transformer_json: str,
     ml_leadtime_csv: str,
+    optuna_json: str | None = None,
 ) -> pd.DataFrame:
     """Tum model metriklerini ve lead-time degerlerini birlestiren DataFrame uretir.
 
@@ -89,11 +90,17 @@ def load_all_metrics(
         dl_json: Faz 5 metrics_dl.json yolu.
         transformer_json: Faz 6 transformer_metrics.json yolu.
         ml_leadtime_csv: Faz 4 lead_time_summary.csv yolu.
+        optuna_json: Faz 4.6 metrics_optuna_h6.json — XGB/RF uzerine yazar.
 
     Returns:
         9 satirlik karsilastirma DataFrame.
     """
     ml_metrics = json.loads(Path(ml_json).read_text())
+    if optuna_json and Path(optuna_json).exists():
+        optuna = json.loads(Path(optuna_json).read_text()).get("optuna_test") or {}
+        for model_id, values in optuna.items():
+            if isinstance(values, dict):
+                ml_metrics[model_id] = values
     dl_metrics  = json.loads(Path(dl_json).read_text())
     tr_metrics  = json.loads(Path(transformer_json).read_text())
 
@@ -299,6 +306,7 @@ def main(
     dl_json: str = "../../adim_5_2026-05-08/ciktilar/thorough/metrics_dl.json",
     transformer_json: str = "../ciktilar/transformer_metrics.json",
     ml_leadtime_csv: str = "../../adim_4_2026-05-07/ciktilar/lead_time_summary.csv",
+    optuna_json: str = "../../adim_4_6_2026-05-20/ciktilar/metrics_optuna_h6.json",
     attention_npz: str = "../ciktilar/transformer_attention_weights.npz",
     out_dir: str = "../ciktilar",
     fig_dir: str = "../grafik_diagramlar",
@@ -317,7 +325,7 @@ def main(
     out_path = Path(out_dir); out_path.mkdir(parents=True, exist_ok=True)
     fig_path = Path(fig_dir); fig_path.mkdir(parents=True, exist_ok=True)
 
-    df = load_all_metrics(ml_json, dl_json, transformer_json, ml_leadtime_csv)
+    df = load_all_metrics(ml_json, dl_json, transformer_json, ml_leadtime_csv, optuna_json)
 
     # CSV kaydet
     csv_path = out_path / "version_comparison_summary.csv"
@@ -344,6 +352,10 @@ if __name__ == "__main__":
     parser.add_argument("--dl-json",         default="../../adim_5_2026-05-08/ciktilar/thorough/metrics_dl.json")
     parser.add_argument("--transformer-json",default="../ciktilar/transformer_metrics.json")
     parser.add_argument("--ml-leadtime-csv", default="../../adim_4_2026-05-07/ciktilar/lead_time_summary.csv")
+    parser.add_argument(
+        "--optuna-json",
+        default="../../adim_4_6_2026-05-20/ciktilar/metrics_optuna_h6.json",
+    )
     parser.add_argument("--attention-npz",   default="../ciktilar/transformer_attention_weights.npz")
     parser.add_argument("--out-dir",         default="../ciktilar")
     parser.add_argument("--fig-dir",         default="../grafik_diagramlar")
@@ -353,6 +365,7 @@ if __name__ == "__main__":
         dl_json=args.dl_json,
         transformer_json=args.transformer_json,
         ml_leadtime_csv=args.ml_leadtime_csv,
+        optuna_json=args.optuna_json,
         attention_npz=args.attention_npz,
         out_dir=args.out_dir,
         fig_dir=args.fig_dir,
